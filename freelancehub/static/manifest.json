@@ -1,7 +1,7 @@
 {
   "name": "FreelanceHub",
   "short_name": "FreelanceHub",
-  "description": "India's premium freelance marketplace — hire top talent or earn as a freelancer.",
+  "description": "Portfolio demo freelance marketplace built with Flask, SQLite, and Vanilla JS. Checkout is simulated.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0a0a0f",

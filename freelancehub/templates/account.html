@@ -76,11 +76,10 @@
           <form method="POST" action="{{ url_for('account') }}" style="display:flex;flex-direction:column;gap:16px;">
             <input type="hidden" name="action" value="availability" />
             <div style="display:flex;align-items:center;gap:14px;padding:14px;background:var(--surface-2);border-radius:var(--radius-md);">
-              <label style="position:relative;display:inline-block;width:46px;height:26px;flex-shrink:0;">
+              <label style="position:relative;display:inline-block;width:46px;height:26px;flex-shrink:0;cursor:pointer;">
                 <input type="checkbox" name="is_available" id="availToggle" {{ 'checked' if user.is_available != 0 else '' }}
                        style="opacity:0;width:0;height:0;" onchange="this.closest('form').submit()">
-                <span onclick="document.getElementById('availToggle').click()"
-                      style="position:absolute;cursor:pointer;inset:0;background:{{ 'var(--accent-3)' if user.is_available != 0 else 'var(--border)' }};border-radius:26px;transition:.3s;">
+                <span style="position:absolute;cursor:pointer;inset:0;background:{{ 'var(--accent-3)' if user.is_available != 0 else 'var(--border)' }};border-radius:26px;transition:.3s;">
                   <span style="position:absolute;content:'';height:20px;width:20px;left:{{ '22px' if user.is_available != 0 else '3px' }};bottom:3px;background:white;border-radius:50%;transition:.3s;display:block;"></span>
                 </span>
               </label>

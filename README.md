@@ -1,209 +1,190 @@
-# FreelanceHub 🚀
-**India's Premium Freelance Marketplace** — Built with Flask · SQLite · Vanilla JS
+# FreelanceHub
+
+A **portfolio demo** freelance marketplace built with **Flask**, **SQLite**, and **Vanilla JS**.
+
+- **Public demo URL:** https://thefreelancehub.me/ *(live deployment is separate from local changes; verify deployed revision before relying on it)*
+- **Source reference:** [NishantProjects/Freelance](https://github.com/NishantProjects/Freelance)
+
+> **Portfolio demo boundaries:** Seeded listings are sample data labelled `Sample`. Checkout is simulated with generated `DEMO...` references — **no real payments, cards, bank details, OTPs, escrow, payouts, refunds, email delivery, or dispute teams exist**. Do not reuse real passwords or submit sensitive personal data.
 
 ---
 
-## ✨ Features
+## Architecture & How Features Work
 
-| Feature | Description |
-|---|---|
-| 🎨 Premium UI | Dark luxury design with Syne + DM Sans fonts |
-| 🤖 AI Chatbot | Smart assistant that finds services & answers questions |
-| 💬 Pre-Purchase Chat | Message sellers before paying |
-| 🔒 Private Order Chat | Secure on-platform communication after ordering |
-| 📸 Auto Service Images | Relevant Unsplash images auto-assigned per service |
-| 💰 AI Price Suggestions | Market-based pricing recommendations |
-| 🏷️ Smart Categorisation | AI auto-detects service category |
-| ⭐ Verified Reviews | Only completed-order buyers can review |
-| 🔔 Notifications | Real-time platform notifications |
-| 🛡️ Admin Panel | Full user/service/order/ticket management |
-| 🎫 Help & Support | FAQ + ticket system with admin replies |
-| ❤️ Wishlists | Save services for later |
-| 📊 Seller Dashboard | Earnings, views, order stats |
+- **Backend:** Flask 3 (`freelancehub/app.py`) with a `create_app()` factory and module-level `app` for Gunicorn (`gunicorn --chdir freelancehub app:app`).
+- **Database:** SQLite (`WAL` mode, `foreign_keys=ON`, secondary indexes, context-managed connections that always close). Schema and the 8 static categories initialize via `init_db()`; sample users and listings are **not** inserted automatically unless explicitly opted in.
+- **Uploads:** Stored under `FREELANCEHUB_UPLOAD_DIR` (defaults to `freelancehub/static/uploads`) and served through `/uploads/<filename>` with `X-Content-Type-Options: nosniff` and `Content-Disposition: attachment` for non-image files.
+- **Frontend:** Server-rendered Jinja2 templates (`freelancehub/templates/`), `static/css/style.css`, and Vanilla JS (`static/js/main.js`).
+- **Listing helpers (deterministic, no LLM or external API):**
+  - **Listing Assistant (`/api/chat`):** keyword matching and SQLite title/tag/category search.
+  - **Category suggestion (`/api/auto-categorize`):** keyword-count scoring.
+  - **Price guidance (`/api/suggest-price`):** average, min, and max of approved listings in the selected category, or a static fallback range when empty (no random jitter).
+  - **Recommendations (`/recommendations`):** when signed in, filters to categories from the user's ordered and saved listings and ranks by average rating and views (falling back to all approved listings when no history exists).
+- **Order lifecycle:** Buyer places a demo order (`pending`) → seller accepts (`active`) or declines (`cancelled`) → buyer may request a revision (`revision_requested`) and seller may resubmit (`active`) → buyer approves completion (`completed`). Reviews require a `completed` order and are restricted to one review per buyer per service. Accepting a custom offer in an inquiry creates a `pending` demo order at the agreed price; accepting a proposal on the Buyer Requests board closes the request and selects the seller without automatically placing an order.
 
 ---
 
-## 🏃 Running Locally (Step-by-Step from VS Code)
+## Local Setup
 
-### 1. Install Python
-Download Python 3.10+ from https://python.org/downloads and install it.
-Make sure to tick **"Add Python to PATH"** during installation.
+Requires **Python 3.11+** (`runtime.txt` targets `3.11.8`). Test dependencies live in `requirements-dev.txt`, separate from runtime `requirements.txt`.
 
-### 2. Open in VS Code
-```
-File → Open Folder → select the FreelanceHub folder
-```
+### Windows (PowerShell)
 
-### 3. Open Terminal in VS Code
-```
-Terminal → New Terminal  (or Ctrl + `)
-```
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt -r requirements-dev.txt
+python -m pip check
 
-### 4. Create Virtual Environment
-```bash
-python -m venv venv
-```
-
-### 5. Activate Virtual Environment
-**Windows:**
-```bash
-venv\Scripts\activate
-```
-**Mac/Linux:**
-```bash
-source venv/bin/activate
-```
-You'll see `(venv)` appear in the terminal prompt.
-
-### 6. Install Dependencies
-```bash
-pip install -r freelancehub/requirements.txt
-```
-
-### 7. Run the App
-```bash
+$env:FLASK_DEBUG = "true"
+$env:SECRET_KEY = python -c "import secrets; print(secrets.token_hex(32))"
+# Optional: seed non-privileged sample catalogue (no admin account is created)
+python -m flask --app freelancehub/app.py seed-demo
 python run.py
 ```
 
-### 8. Open in Browser
-Visit: **http://127.0.0.1:5000**
+Open `http://127.0.0.1:5000`.
 
-The database is created automatically on first run with demo data.
+### Linux / macOS (Bash)
 
-### Demo Accounts
-| Role | Email | Password |
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt -r requirements-dev.txt
+python -m pip check
+
+export FLASK_DEBUG=true
+export SECRET_KEY="$(python -c 'import secrets; print(secrets.token_hex(32))')"
+# Optional: seed non-privileged sample catalogue (no admin account is created)
+python -m flask --app freelancehub/app.py seed-demo
+python run.py
+```
+
+Open `http://127.0.0.1:5000`.
+
+> No demo account passwords are committed or displayed in the UI. Sign up fresh buyer/seller accounts locally, or privately set `DEMO_USER_PASSWORD` before running `seed-demo`. Re-running `seed-demo` is safe and idempotent: it never duplicates sample listings, never modifies existing user rows, and never overwrites service images.
+
+---
+
+## Running Tests
+
+Tests always run in isolated temporary SQLite databases and upload directories (`tmp_path`) and never modify the project database or uploads.
+
+```powershell
+# Windows PowerShell
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+```bash
+# Linux / macOS
+python -m pip check
+python -m pytest -q
+```
+
+With coverage:
+
+```bash
+python -m pytest -q --cov=app --cov-report=term-missing
+```
+
+---
+
+## Environment Variables
+
+Copy `.env.example` as a reference (placeholders only — never commit real `.env` files). The app reads variables directly from the environment:
+
+| Variable | Purpose | Default |
 |---|---|---|
-| Buyer | carol@demo.com | password123 |
-| Seller | alice@demo.com | password123 |
-| Seller | bob@demo.com | password123 |
-| Seller Pool | seller1@demo.com → seller10@demo.com | password123 |
+| `SECRET_KEY` | Flask session secret (**required** when `FLASK_DEBUG` is false) | None (fails closed in prod) |
+| `FLASK_DEBUG` | Enable Flask debug mode (`true`/`false`) | `false` |
+| `HOST` / `PORT` | Bind host and port for `run.py` | `127.0.0.1` / `5000` |
+| `SESSION_COOKIE_SECURE` | Set `true` behind HTTPS in production | `false` |
+| `FREELANCEHUB_DB_PATH` | SQLite database file path | `freelancehub/freelancehub.db` |
+| `FREELANCEHUB_UPLOAD_DIR` | Directory for uploaded images/attachments | `freelancehub/static/uploads` |
+| `FREELANCEHUB_SEED_DEMO` | Set `1` only for disposable demos to auto-seed non-privileged sample listings | `0` |
+| `DEMO_USER_PASSWORD` | Optional private password for newly seeded demo users (otherwise random per user) | Random |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Used **only** by explicit admin CLI commands (never auto-seeded at startup) | None |
 
 ---
 
-## 🌐 Deploying to Render (Live Hosting)
+## Private Admin Setup & Password Rotation
 
-### Step 1 — Push to GitHub
+There is **no built-in default admin account or password fallback**. Missing credentials never create a privileged login.
 
-1. Create a free account at https://github.com
-2. Create a new repository (e.g. `freelancehub`)
-3. In VS Code terminal (with venv active):
+1. **First-time admin creation** (interactive hidden prompt avoids shell history/chat exposure):
+
 ```bash
-git init
-git add .
-git commit -m "Initial FreelanceHub deployment"
-git branch -M main
-git remote add origin https://github.com/YOUR_USERNAME/freelancehub.git
-git push -u origin main
+# Set FREELANCEHUB_DB_PATH first if targeting a custom database location
+python -m flask --app freelancehub/app.py create-admin --email you@example.com --name "Site Admin"
 ```
-(Replace `YOUR_USERNAME` with your GitHub username)
 
-### Step 2 — Deploy on Render
+2. **Rotating an existing admin password** (updates the existing `users` row directly — changing an environment variable alone never overwrites an existing database hash):
 
-1. Go to https://render.com and sign up (free)
-2. Click **"New +"** → **"Web Service"**
-3. Connect your GitHub account and select your repository
-4. Fill in the settings:
-
-| Setting | Value |
-|---|---|
-| **Name** | freelancehub |
-| **Environment** | Python 3 |
-| **Build Command** | `pip install -r freelancehub/requirements.txt` |
-| **Start Command** | `gunicorn --chdir freelancehub app:app --workers 2 --threads 2 --bind 0.0.0.0:$PORT --timeout 120` |
-| **Instance Type** | Free |
-
-5. Under **Environment Variables**, add:
-   - `SECRET_KEY` → click **"Generate"** for a random secure key
-   - `FLASK_DEBUG` → `false`
-
-6. Under **Disks** (optional, for persistent uploads):
-   - Name: `uploads`
-   - Mount Path: `/opt/render/project/src/freelancehub/static/uploads`
-   - Size: 1 GB
-
-7. Click **"Create Web Service"**
-
-Render will build and deploy automatically. Your live URL will be:
-`https://freelancehub.onrender.com`
-
-> **Note:** On the free tier, the app sleeps after 15 min of inactivity and takes ~30s to wake on first request. Upgrade to a paid tier for always-on hosting.
-
-### Step 3 — Future Updates
-
-Every time you push to GitHub, Render auto-deploys:
 ```bash
-git add .
-git commit -m "Your changes"
-git push
+python -m flask --app freelancehub/app.py set-admin-password --email you@example.com
 ```
+
+Both commands require a password of at least 10 characters and never print passwords to stdout.
 
 ---
 
-## 🗂️ Project Structure
+## Data Persistence & Deployment Notes
+
+**Disposable free demo vs. retained data:**
+
+- **Disposable free demo:** On ephemeral filesystems (such as Render's free tier without a mounted disk), restarts and redeploys wipe local SQLite data and uploads. Only treat that setup as disposable, optionally setting `FREELANCEHUB_SEED_DEMO=1` so the sample catalogue repopulates cleanly without creating a default admin.
+- **Retained-data deployment:** Mounting only `freelancehub/static/uploads` does **not** preserve SQLite. To retain user accounts, listings, orders, messages, and uploads across restarts, mount persistent storage covering **both**:
+  1. `FREELANCEHUB_DB_PATH` (and its parent directory, because SQLite WAL mode creates sibling `-wal` and `-shm` files alongside the database file).
+  2. `FREELANCEHUB_UPLOAD_DIR`.
+- **Backup & rollback note:** For live SQLite databases, use SQLite's online backup API (not a raw file copy during writes) and back up the upload directory separately outside the repository and ephemeral disk.
+
+Startup refuses to overwrite an existing unreadable/corrupted SQLite file and reports clear diagnostics for invalid or unwritable storage paths.
+
+`render.yaml` and `Procfile` preserve:
 
 ```
-FreelanceHub/
-├── run.py                          # Local dev launcher
-├── Procfile                        # Render/Heroku process file
-├── render.yaml                     # Render deployment config
-├── .gitignore
+gunicorn --chdir freelancehub app:app --workers 2 --threads 2 --bind 0.0.0.0:$PORT --timeout 120
+```
+
+Before deploying, an owner must confirm `SECRET_KEY`, `FLASK_DEBUG=false`, `SESSION_COOKIE_SECURE=true`, storage persistence requirements, and private admin setup.
+
+---
+
+## Project Layout
+
+```
+Freelance-main/
+├── .env.example
+├── .github/workflows/ci.yml
+├── Procfile
+├── README.md
+├── pytest.ini
+├── render.yaml
+├── requirements.txt
+├── requirements-dev.txt
+├── run.py
+├── runtime.txt
 ├── freelancehub/
-│   ├── app.py                      # Flask app, all routes & logic
+│   ├── app.py
 │   ├── requirements.txt
-│   ├── freelancehub.db             # Auto-created SQLite database
 │   ├── static/
-│   │   ├── css/style.css           # Premium design system
-│   │   ├── js/main.js              # Interactive features
-│   │   └── uploads/                # Uploaded service images
 │   └── templates/
-│       ├── base.html               # Layout, navbar, footer, chatbot
-│       ├── index.html              # Homepage
-│       ├── browse.html             # Service browse + filters
-│       ├── service_detail.html     # Service page + inquiry chat
-│       ├── checkout.html           # Payment selection
-│       ├── order_detail.html       # Order + private chat
-│       ├── orders.html             # Orders list
-│       ├── my_services.html        # Seller dashboard
-│       ├── post_service.html       # Create service (AI-powered)
-│       ├── edit_service.html       # Edit service
-│       ├── profile.html            # Public seller profile
-│       ├── account.html            # Account settings
-│       ├── notifications.html      # Notification centre
-│       ├── help.html               # Help centre + FAQ
-│       ├── support.html            # Contact support
-│       ├── admin.html              # Admin panel
-│       ├── saved.html              # Saved/wishlist
-│       ├── trending.html           # Trending services
-│       ├── recommendations.html    # For-you page
-│       ├── login.html
-│       ├── signup.html
-│       └── partials/
-│           └── service_card.html   # Reusable service card
+└── tests/
+    ├── conftest.py
+    ├── test_homepage_stats.py
+    ├── test_config_storage_admin.py
+    ├── test_truthful_copy_and_apis.py
+    └── test_workflows.py
 ```
 
 ---
 
-## 🛠️ Tech Stack
+## Known Limitations
 
-- **Backend:** Python 3, Flask 3
-- **Database:** SQLite (WAL mode, foreign keys)
-- **Auth:** Werkzeug password hashing, Flask sessions
-- **Frontend:** Vanilla HTML/CSS/JS (no React, no jQuery)
-- **Fonts:** Google Fonts — Syne (display) + DM Sans (body)
-- **Icons:** Bootstrap Icons CDN
-- **Images:** Unsplash (auto-selected based on service keywords)
-- **Deployment:** Gunicorn + Render
-
----
-
-## 🔑 Environment Variables
-
-| Variable | Description | Default |
-|---|---|---|
-| `SECRET_KEY` | Flask session secret | dev key (change in production!) |
-| `PORT` | Port to listen on | 5000 |
-| `FLASK_DEBUG` | Enable debug mode | false |
-
----
-
-*Built with ❤️ in India 🇮🇳*
+- SQLite is single-node local storage; multi-instance horizontal scaling is not supported.
+- State-changing POST forms do not yet include CSRF tokens.
+- File uploads check extensions and image magic bytes (PNG/JPEG/GIF/WEBP), but do not perform full malware scanning or re-encoding.
+- The repo retains 12 inactive `hero-*.js` animation files (only `hero-v13-voronoi.js` is loaded) and `code snippets.doc` (legacy HTML report snippets).
+- Support tickets are stored in SQLite only; no email notifications are sent.
+- Live deployment hosting configuration, Render environment variables, and persistent disk mounts are **not** managed by this repository and must be checked separately.

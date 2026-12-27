@@ -134,7 +134,7 @@
           <div class="fh-profile-avatar" style="width:72px;height:72px;font-size:28px;margin:0 auto 14px;">{{ profile_user.name[0]|upper }}</div>
           <div style="font-family:var(--font-display);font-weight:800;font-size:17px;color:var(--ink);margin-bottom:4px;">{{ profile_user.name }}</div>
           {% if profile_user.role == 'seller' %}
-          <span class="fh-badge-gold" style="font-size:12px;font-weight:600;padding:4px 12px;border-radius:99px;">⭐ Verified Seller</span>
+          <span class="fh-badge-gold" style="font-size:12px;font-weight:600;padding:4px 12px;border-radius:99px;">{{ 'Demo Seller' if profile_user.is_demo else 'Seller' }}</span>
           {% endif %}
           {% if profile_user.website %}
           <div style="margin-top:12px;"><a href="{{ profile_user.website }}" target="_blank" style="font-size:13px;color:var(--accent);"><i class="bi bi-globe2 me-1"></i>{{ profile_user.website | truncate(30) }}</a></div>

@@ -21,7 +21,7 @@
   <div class="container" style="max-width:1280px;margin:0 auto;padding:0 20px;">
     {% if orders %}
     <div style="display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap;">
-      {% for status,label in [('all','All'),('pending','Pending'),('active','Active'),('completed','Completed'),('cancelled','Cancelled')] %}
+      {% for status,label in [('all','All'),('pending','Pending'),('active','Active'),('revision_requested','Revision Requested'),('completed','Completed'),('cancelled','Cancelled')] %}
       <button class="fh-admin-tab {% if loop.first %}active{% endif %}" onclick="filterOrders('{{ status }}',this)">{{ label }}</button>
       {% endfor %}
     </div>
@@ -38,7 +38,7 @@
           {% if order.payment_ref %}<div style="font-size:11px;color:var(--text-soft);margin-top:2px;font-family:monospace;">Ref: {{ order.payment_ref }}</div>{% endif %}
         </div>
         <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;">
-          <span class="status-badge status-{{ order.status }}">{% if order.status=='pending'%}⏳{% elif order.status=='active'%}⚡{% elif order.status=='completed'%}✅{% else %}❌{% endif %} {{ order.status|title }}</span>
+          <span class="status-badge status-{{ order.status }}">{% if order.status=='pending'%}⏳{% elif order.status=='active'%}⚡{% elif order.status=='revision_requested'%}🔄{% elif order.status=='completed'%}✅{% else %}❌{% endif %} {{ order.status.replace('_',' ')|title }}</span>
           <div style="font-family:var(--font-display);font-weight:800;font-size:18px;color:var(--ink);">{{ order.total_price|inr }}</div>
           <a href="{{ url_for('order_detail', order_id=order.id) }}" class="btn-outline-fh btn-sm-fh" style="font-size:12px;height:30px;padding:0 14px;">View Details <i class="bi bi-arrow-right"></i></a>
         </div>

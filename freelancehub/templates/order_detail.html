@@ -134,7 +134,7 @@
                 <div style="font-size:11px;color:var(--text-soft);">{{ 'Seller' if current_user.id == order.buyer_id else 'Buyer' }}</div>
               </div>
               <div style="margin-left:auto;font-size:12px;color:var(--accent-3);display:flex;align-items:center;gap:5px;">
-                <span style="width:6px;height:6px;border-radius:50%;background:var(--accent-3);display:inline-block;"></span> Private & Secure
+                <span style="width:6px;height:6px;border-radius:50%;background:var(--accent-3);display:inline-block;"></span> Order Participants Only
               </div>
             </div>
             <div class="fh-order-chat-messages" id="orderChatMsgs">
@@ -187,11 +187,11 @@
       <div style="position:sticky;top:88px;">
         <!-- Order Summary -->
         <div class="fh-panel" style="margin-bottom:16px;">
-          <div class="fh-panel-title">Payment Details</div>
+          <div class="fh-panel-title">Demo Order Details</div>
           <div style="display:flex;flex-direction:column;gap:10px;">
             {% for label, value in [
-              ("Amount", order.total_price | inr),
-              ("Method", order.payment_method | payment_label),
+              ("Demo Amount", order.total_price | inr),
+              ("Option", order.payment_method | payment_label),
               ("Reference", order.payment_ref or 'N/A'),
               ("Buyer", order.buyer_name),
               ("Seller", order.seller_name)
@@ -202,6 +202,7 @@
             </div>
             {% endfor %}
           </div>
+          <p style="font-size:11.5px;color:var(--text-soft);margin-top:12px;margin-bottom:0;">Simulated demo order &mdash; no money changes hands.</p>
         </div>
 
         <!-- Actions -->
@@ -218,11 +219,13 @@
                 <input type="hidden" name="status" value="cancelled" />
                 <button type="submit" class="btn-outline-fh btn-sm-fh" style="width:100%;justify-content:center;color:var(--accent-2);border-color:var(--accent-2);" onclick="return confirm('Cancel this order?')">❌ Decline Order</button>
               </form>
-              {% elif order.status == 'active' %}
+              {% elif order.status == 'revision_requested' %}
               <form method="POST" action="{{ url_for('update_order_status', order_id=order.id) }}">
-                <input type="hidden" name="status" value="completed" />
-                <button type="submit" class="btn-primary-fh btn-sm-fh" style="width:100%;justify-content:center;background:var(--accent-3);" onclick="return confirm('Mark as completed?')">✅ Mark Delivered</button>
+                <input type="hidden" name="status" value="active" />
+                <button type="submit" class="btn-primary-fh btn-sm-fh" style="width:100%;justify-content:center;">🔄 Resubmit Work</button>
               </form>
+              {% elif order.status == 'active' %}
+              <div style="font-size:12.5px;color:var(--text-soft);padding:8px 10px;background:var(--surface-2);border-radius:var(--radius-sm);text-align:center;">Waiting for buyer to approve delivery or request a revision.</div>
               {% endif %}
             {% endif %}
 
@@ -292,7 +295,7 @@ if (mc) mc.scrollTop = mc.scrollHeight;
 
 // Delivery countdown
 (function() {
-  const createdAt = "{{ order.updated_at or order.created_at }}";
+  const createdAt = "{{ order.created_at }}";
   const deliveryDays = {{ order.delivery_days if order.delivery_days is defined else 3 }};
   const status = "{{ order.status }}";
   if (!['active','revision_requested'].includes(status)) return;

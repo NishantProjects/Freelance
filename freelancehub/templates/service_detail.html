@@ -42,7 +42,12 @@
         </div>
 
         <!-- Title & Meta -->
-        <span class="fh-badge-accent" style="margin-bottom:12px;display:inline-flex;">{{ service.category_name }}</span>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+          <span class="fh-badge-accent">{{ service.category_name }}</span>
+          {% if service.is_demo is defined and service.is_demo %}
+          <span class="fh-badge-gold" style="font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px;">Sample Demo Listing</span>
+          {% endif %}
+        </div>
         <h1 style="font-family:var(--font-display);font-size:1.8rem;font-weight:800;color:var(--ink);margin-bottom:14px;line-height:1.2;">{{ service.title }}</h1>
 
         <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:20px;">
@@ -263,7 +268,7 @@
 
           {% if current_user and current_user.id != service.seller_id %}
           <a href="{{ url_for('checkout', service_id=service.id) }}" class="btn-primary-fh" style="width:100%;justify-content:center;margin-bottom:10px;">
-            Continue to Payment <i class="bi bi-arrow-right"></i>
+            Demo Checkout <i class="bi bi-arrow-right"></i>
           </a>
           <form action="{{ url_for('toggle_save', service_id=service.id) }}" method="POST">
             <button type="submit" class="btn-outline-fh" style="width:100%;justify-content:center;">

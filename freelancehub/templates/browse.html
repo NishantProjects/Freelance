@@ -101,16 +101,16 @@
           {% for s in services %}{% include "partials/service_card.html" %}{% endfor %}
         </div>
 
-        <!-- Load More -->
+      <!-- Load More -->
         {% if total_pages > 1 %}
         <div style="text-align:center;margin-top:8px;">
-          <button id="load-more-btn" class="btn-outline-fh" style="min-width:180px;"
+          <button id="load-more-btn" class="btn-outline-fh"
                   data-page="{{ page }}" data-total-pages="{{ total_pages }}"
                   data-search="{{ search }}" data-category="{{ selected_category }}"
                   data-min="{{ min_price }}" data-max="{{ max_price }}" data-sort="{{ sort }}"
-                  {% if page >= total_pages %}style="display:none;"{% endif %}
+                  style="min-width:180px;{% if page >= total_pages %}display:none;{% endif %}"
                   onclick="loadMore(this)">
-            <i class="bi bi-arrow-down-circle me-1"></i>Load More <span style="color:var(--text-soft);font-size:12px;">· {{ total - services|length * page }} remaining</span>
+            <i class="bi bi-arrow-down-circle me-1"></i>Load More <span style="color:var(--text-soft);font-size:12px;">· {{ [total - page * 12, 0] | max }} remaining</span>
           </button>
           <div id="load-more-spinner" style="display:none;margin-top:20px;">
             <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px;max-width:100%;">
@@ -177,6 +177,7 @@
   .fh-browse-sidebar { position:static !important; }
 }
 </style>
+{% endblock %}
 
 {% block scripts %}
 <script>
@@ -185,7 +186,6 @@ async function loadMore(btn) {
   const grid = document.querySelector('.fh-service-grid');
   const spinner = document.getElementById('load-more-spinner');
   const nextPage = parseInt(btn.dataset.page) + 1;
-  const totalPages = parseInt(btn.dataset.totalPages);
   const params = new URLSearchParams({
     search: btn.dataset.search, category: btn.dataset.category,
     min_price: btn.dataset.min, max_price: btn.dataset.max,
@@ -215,6 +215,14 @@ async function loadMore(btn) {
 let compareItems = [];
 const MAX_COMPARE = 3;
 
+function toggleCompareFromBtn(btn) {
+  const id = parseInt(btn.dataset.id, 10);
+  const title = btn.dataset.title || '';
+  const price = parseInt(btn.dataset.price || '0', 10);
+  const img = btn.dataset.img || '';
+  toggleCompare(id, title, price, img);
+}
+
 function toggleCompare(id, title, price, img) {
   const idx = compareItems.findIndex(x => x.id === id);
   if (idx > -1) {
@@ -238,16 +246,16 @@ function renderDrawer() {
   btn.disabled = compareItems.length < 2;
   slots.innerHTML = compareItems.map(item => `
     <div style="display:flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-md);padding:4px 8px 4px 4px;white-space:nowrap;">
-      <img src="${item.img}" alt="" style="width:32px;height:32px;object-fit:cover;border-radius:4px;" onerror="this.style.display='none'"/>
-      <span style="font-size:12px;font-weight:600;color:var(--ink);max-width:120px;overflow:hidden;text-overflow:ellipsis;">${item.title}</span>
-      <button onclick="toggleCompare(${item.id},'','','')" style="background:none;border:none;color:var(--text-soft);cursor:pointer;font-size:14px;padding:0 2px;line-height:1;">×</button>
+      ${safeHref(item.img) ? `<img src="${escapeHtml(safeHref(item.img))}" alt="" style="width:32px;height:32px;object-fit:cover;border-radius:4px;" onerror="this.style.display='none'"/>` : ''}
+      <span style="font-size:12px;font-weight:600;color:var(--ink);max-width:120px;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(item.title)}</span>
+      <button onclick="toggleCompare(${Number(item.id)},'','','')" style="background:none;border:none;color:var(--text-soft);cursor:pointer;font-size:14px;padding:0 2px;line-height:1;">×</button>
     </div>
   `).join('');
 }
 
 function updateCardStates() {
   document.querySelectorAll('.fh-compare-btn').forEach(btn => {
-    const id = parseInt(btn.dataset.id);
+    const id = parseInt(btn.dataset.id, 10);
     const active = compareItems.some(x => x.id === id);
     btn.style.background = active ? 'var(--accent)' : 'rgba(0,0,0,.55)';
     btn.style.color = 'white';
@@ -268,12 +276,12 @@ async function openCompareModal() {
   const data = await res.json();
   const body = document.getElementById('fh-compare-modal-body');
   const fields = [
-    ['Category', d => d.category_name],
-    ['Price', d => `<strong>Rs.${parseInt(d.price).toLocaleString('en-IN')}</strong>`],
-    ['Delivery', d => `${d.delivery_days} day${d.delivery_days != 1 ? 's' : ''}`],
-    ['Rating', d => d.avg_rating > 0 ? `⭐ ${parseFloat(d.avg_rating).toFixed(1)} <span style="color:var(--text-soft);font-size:12px;">(${d.review_count})</span>` : '<span style="color:var(--text-soft);">New</span>'],
-    ['Seller', d => d.seller_name],
-    ['Orders Done', d => d.completed_orders],
+    ['Category', d => escapeHtml(d.category_name)],
+    ['Price', d => `<strong>Rs.${Number(d.price).toLocaleString('en-IN')}</strong>`],
+    ['Delivery', d => `${Number(d.delivery_days)} day${d.delivery_days != 1 ? 's' : ''}`],
+    ['Rating', d => d.avg_rating > 0 ? `⭐ ${parseFloat(d.avg_rating).toFixed(1)} <span style="color:var(--text-soft);font-size:12px;">(${Number(d.review_count)})</span>` : '<span style="color:var(--text-soft);">No ratings yet</span>'],
+    ['Seller', d => escapeHtml(d.seller_name)],
+    ['Orders Done', d => Number(d.completed_orders)],
   ];
   const colW = `${Math.floor(80 / data.length)}%`;
   body.innerHTML = `
@@ -282,8 +290,8 @@ async function openCompareModal() {
         <tr>
           <th style="width:20%;padding:10px 12px;text-align:left;font-size:12px;color:var(--text-soft);font-weight:600;border-bottom:1px solid var(--border);"></th>
           ${data.map(d => `<th style="width:${colW};padding:10px 12px;text-align:center;border-bottom:1px solid var(--border);">
-            <div style="font-family:var(--font-display);font-weight:700;font-size:14px;color:var(--ink);">${d.title}</div>
-            <a href="/services/${d.id}" class="fh-btn-view" style="display:inline-flex;margin-top:6px;font-size:11px;">View <i class="bi bi-arrow-right"></i></a>
+            <div style="font-family:var(--font-display);font-weight:700;font-size:14px;color:var(--ink);">${escapeHtml(d.title)}</div>
+            <a href="/services/${Number(d.id)}" class="fh-btn-view" style="display:inline-flex;margin-top:6px;font-size:11px;">View <i class="bi bi-arrow-right"></i></a>
           </th>`).join('')}
         </tr>
       </thead>
@@ -304,5 +312,4 @@ function closeCompareModal() {
   document.body.style.overflow = '';
 }
 </script>
-{% endblock %}
 {% endblock %}

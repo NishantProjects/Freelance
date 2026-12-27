@@ -2,9 +2,9 @@
 <div class="fh-service-card h-100">
   <div class="fh-service-img-wrap">
     <img src="{{ img }}" alt="{{ s.title }}" class="fh-service-img" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=400&h=250&fit=crop'" />
-    <span class="fh-service-cat-tag">{{ s.category_name }}</span>
+    <span class="fh-service-cat-tag">{{ s.category_name }}{% if s.is_demo is defined and s.is_demo %} · Sample{% endif %}</span>
     {% if show_compare is defined %}
-    <button class="fh-compare-btn" onclick="toggleCompare({{ s.id }},'{{ s.title|replace("'","\\'") }}',{{ s.price }},'{{ img }}')" data-id="{{ s.id }}" title="Compare">
+    <button class="fh-compare-btn" type="button" onclick="toggleCompareFromBtn(this)" data-id="{{ s.id }}" data-title="{{ s.title }}" data-price="{{ s.price }}" data-img="{{ img }}" title="Compare">
       <i class="bi bi-plus-square"></i>
     </button>
     {% elif current_user and current_user.role == 'buyer' %}

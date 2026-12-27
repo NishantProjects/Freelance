@@ -13,7 +13,25 @@ async function suggestPrice() {
     const box = document.getElementById('price-suggestion');
     const inp = document.getElementById('price');
     if (box) {
-      box.innerHTML = `<i class="bi bi-lightbulb-fill" style="color:var(--gold);"></i> <strong>Suggested: Rs.${data.suggested.toLocaleString('en-IN')}</strong> &mdash; Range: Rs.${data.min.toLocaleString('en-IN')} – Rs.${data.max.toLocaleString('en-IN')} <span style="color:var(--text-soft);font-size:12px;">(${data.message})</span> <button type="button" onclick="document.getElementById('price').value=${data.suggested}" style="margin-left:8px;font-size:12px;color:var(--accent);background:none;border:none;cursor:pointer;padding:0;font-weight:600;">Use this →</button>`;
+      box.textContent = '';
+      const icon = document.createElement('i');
+      icon.className = 'bi bi-lightbulb-fill';
+      icon.style.color = 'var(--gold)';
+      const strong = document.createElement('strong');
+      strong.textContent = `Suggested: Rs.${Number(data.suggested).toLocaleString('en-IN')}`;
+      const range = document.createElement('span');
+      range.textContent = ` — Range: Rs.${Number(data.min).toLocaleString('en-IN')} – Rs.${Number(data.max).toLocaleString('en-IN')}`;
+      const basis = document.createElement('span');
+      basis.style.cssText = 'color:var(--text-soft);font-size:12px;';
+      basis.textContent = ` (${data.message})`;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = 'Use this →';
+      btn.style.cssText = 'margin-left:8px;font-size:12px;color:var(--accent);background:none;border:none;cursor:pointer;padding:0;font-weight:600;';
+      btn.addEventListener('click', () => {
+        if (inp) inp.value = data.suggested;
+      });
+      box.append(icon, ' ', strong, range, basis, btn);
       box.style.display = 'flex';
     }
   } catch (e) {}
@@ -31,7 +49,7 @@ async function autoCategorize() {
       sel.value = data.category_id;
       const label = document.getElementById('ai-category-label');
       if (label) {
-        label.textContent = `AI suggests: ${data.category_name} (${Math.round(data.confidence * 100)}% confident)`;
+        label.textContent = `Keyword match suggests: ${data.category_name} (score: ${data.score || 0})`;
         label.style.display = 'inline';
       }
       await suggestPrice();
@@ -61,8 +79,14 @@ function initTagInput() {
   const preview = document.getElementById('tag-preview');
   if (!inp || !preview) return;
   const render = () => {
-    const tags = inp.value.split(',').map(t => t.trim()).filter(Boolean);
-    preview.innerHTML = tags.map(t => `<span class="fh-tag-chip">#${t}</span>`).join('');
+    const tags = inp.value.split(',').map(t => t.trim()).filter(Boolean).slice(0, 5);
+    preview.textContent = '';
+    tags.forEach(t => {
+      const chip = document.createElement('span');
+      chip.className = 'fh-tag-chip';
+      chip.textContent = `#${t}`;
+      preview.appendChild(chip);
+    });
   };
   inp.addEventListener('input', render);
   render();
@@ -115,33 +139,39 @@ function copyToClipboard(text, btn) {
 
 // ── Stat counter animation ────────────────────────────────────────
 function animateCount(el) {
-  const raw = el.dataset.countTarget || el.textContent;
-  const duration = 1400;
-  const startTime = performance.now();
-  // "4.9★" — float with star suffix
-  if (raw.includes('★')) {
-    const target = parseFloat(raw);
-    const update = now => {
-      const ease = 1 - Math.pow(1 - Math.min((now - startTime) / duration, 1), 3);
-      el.textContent = (target * ease).toFixed(1) + '★';
-      if (ease < 1) requestAnimationFrame(update);
-    };
-    requestAnimationFrame(update);
+  if (el.dataset.emptyStat === 'true') return;
+  const raw = el.dataset.countTarget;
+  if (raw === undefined || raw === null || raw === '') return;
+  const type = el.dataset.countType || 'int';
+  const suffix = el.dataset.countSuffix || '';
+  const target = type === 'rating' ? parseFloat(raw) : parseInt(raw, 10);
+  if (!Number.isFinite(target)) return;
+  if (target === 0) {
+    el.textContent = (type === 'rating' ? '0.0' : '0') + suffix;
     return;
   }
-  // "1500+" — integer with plus suffix
-  const suffix = raw.includes('+') ? '+' : '';
-  const target = parseInt(raw.replace(/\D/g, ''));
-  if (!target) return;
+  const duration = 900;
+  const startTime = performance.now();
   const update = now => {
     const ease = 1 - Math.pow(1 - Math.min((now - startTime) / duration, 1), 3);
-    el.textContent = Math.round(target * ease).toLocaleString('en-IN') + suffix;
+    if (type === 'rating') {
+      el.textContent = (target * ease).toFixed(1) + suffix;
+    } else {
+      el.textContent = Math.round(target * ease).toLocaleString('en-IN') + suffix;
+    }
     if (ease < 1) requestAnimationFrame(update);
+    else el.textContent = (type === 'rating' ? target.toFixed(1) : target.toLocaleString('en-IN')) + suffix;
   };
   requestAnimationFrame(update);
 }
 
 function initStatCounters() {
+  const els = document.querySelectorAll('.fh-stat-num[data-count-target]');
+  if (!els.length) return;
+  if (typeof IntersectionObserver !== 'function') {
+    els.forEach(animateCount);
+    return;
+  }
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
@@ -149,14 +179,14 @@ function initStatCounters() {
         observer.unobserve(entry.target);
       }
     });
-  }, { threshold: 0.5 });
-  document.querySelectorAll('.fh-stat-num[data-count-target]').forEach(el => observer.observe(el));
+  }, { threshold: 0.25 });
+  els.forEach(el => observer.observe(el));
 }
 
 // ── Scroll-triggered reveal ───────────────────────────────────────
 function initScrollReveal() {
   const SELECTORS = [
-    '.fh-section-header', '.fh-stat', '.fh-cat-card', '.fh-trust-item',
+    '.fh-section-header', '.fh-cat-card', '.fh-trust-item',
     '.fh-testimonial', '.fh-service-card', '.fh-dash-stat', '.fh-stat-box',
     '.fh-panel', '.fh-my-service-row', '.fh-cta-card',
   ];
@@ -313,8 +343,9 @@ function initPasswordStrength() {
   });
 }
 
-// ── Scroll to top ─────────────────────────────────────────────────
+// ── Scroll to top (uses #fh-back-top from base.html if present) ───
 function initScrollTop() {
+  if (document.getElementById('fh-back-top')) return;
   const btn = document.createElement('button');
   btn.innerHTML = '<i class="bi bi-arrow-up"></i>';
   btn.style.cssText = 'position:fixed;bottom:100px;left:28px;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--border);background:white;color:var(--text-mid);font-size:16px;cursor:pointer;display:none;align-items:center;justify-content:center;z-index:900;box-shadow:var(--shadow-md);transition:all .22s;';
@@ -380,6 +411,7 @@ function initPageTransitions() {
     if (!link) return;
     const href = link.getAttribute('href');
     if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:')
+        || link.hasAttribute('download') || href.includes('/export') || href.startsWith('/uploads/')
         || link.target === '_blank' || e.metaKey || e.ctrlKey || e.shiftKey) return;
     try {
       const url = new URL(link.href);

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}FreelanceHub — India's Premium Freelance Marketplace{% endblock %}
+{% block title %}FreelanceHub — Portfolio Demo Freelance Marketplace{% endblock %}
 
 {% block content %}
 <!-- ══════ HERO ══════ -->
@@ -8,14 +8,14 @@
   <div class="container">
     <div class="fh-hero-content">
       <div class="fh-hero-eyebrow">
-        <i class="bi bi-lightning-charge-fill"></i> India's #1 Freelance Marketplace
+        <i class="bi bi-lightning-charge-fill"></i> Portfolio Demo &middot; Flask &amp; SQLite
       </div>
       <h1>
         Find the perfect<br>
         <span class="gradient-text" id="hero-typewriter">freelance services</span><br>
         for your vision
       </h1>
-      <p class="fh-hero-sub">Connect with top Indian freelancers in design, development, writing, marketing and more. Fast. Secure. Quality guaranteed.</p>
+      <p class="fh-hero-sub">Explore sample freelance listings across design, development, writing, marketing and more. Simulated checkout &mdash; no real payments.</p>
 
       <div class="fh-hero-search">
         <div class="fh-hero-search-inner">
@@ -37,6 +37,11 @@
         <a href="{{ url_for('browse', category=slug) }}" class="fh-hero-tag">{{ tag }}</a>
         {% endfor %}
       </div>
+
+      <p class="fh-demo-notice-inline" role="note" style="margin:22px auto 0;display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);color:rgba(255,255,255,.78);font-size:12.5px;max-width:680px;">
+        <i class="bi bi-info-circle" style="color:var(--gold);flex-shrink:0;"></i>
+        <span>{{ demo_notice }}</span>
+      </p>
     </div>
   </div>
 </section>
@@ -45,19 +50,34 @@
 <section class="fh-stats-bar">
   <div class="container">
     <div class="fh-stats-bar-inner">
-      {% for icon, num, label, color in [
-        ("bi-collection-fill", total_services|string + "+", "Services Listed", "var(--accent)"),
-        ("bi-people-fill",     total_sellers|string + "+", "Expert Freelancers", "var(--accent-3)"),
-        ("bi-bag-check-fill",  total_orders|string + "+",  "Orders Completed",  "var(--gold)"),
-        ("bi-star-fill",       "4.9★",                     "Average Rating",    "var(--accent-2)")
-      ] %}
-      {% if not loop.first %}<div class="fh-stat-divider"></div>{% endif %}
       <div class="fh-stat">
-        <div class="fh-stat-icon-wrap" style="color:{{ color }};"><i class="bi {{ icon }}"></i></div>
-        <span class="fh-stat-num" data-count-target="{{ num }}">{{ num }}</span>
-        <span class="fh-stat-label">{{ label }}</span>
+        <div class="fh-stat-icon-wrap" style="color:var(--accent);"><i class="bi bi-collection-fill"></i></div>
+        <span class="fh-stat-num" data-count-target="{{ total_services }}" data-count-type="int">{{ total_services }}</span>
+        <span class="fh-stat-label">{{ 'Service Listed' if total_services == 1 else 'Services Listed' }}</span>
       </div>
-      {% endfor %}
+      <div class="fh-stat-divider"></div>
+      <div class="fh-stat">
+        <div class="fh-stat-icon-wrap" style="color:var(--accent-3);"><i class="bi bi-people-fill"></i></div>
+        <span class="fh-stat-num" data-count-target="{{ total_sellers }}" data-count-type="int">{{ total_sellers }}</span>
+        <span class="fh-stat-label">{{ 'Active Seller' if total_sellers == 1 else 'Active Sellers' }}</span>
+      </div>
+      <div class="fh-stat-divider"></div>
+      <div class="fh-stat">
+        <div class="fh-stat-icon-wrap" style="color:var(--gold);"><i class="bi bi-bag-check-fill"></i></div>
+        <span class="fh-stat-num" data-count-target="{{ completed_orders }}" data-count-type="int" data-count-suffix=" completed">{{ completed_orders }} completed</span>
+        <span class="fh-stat-label">{{ 'Order Status Count' if completed_orders == 1 else 'Completed Orders' }}</span>
+      </div>
+      <div class="fh-stat-divider"></div>
+      <div class="fh-stat">
+        <div class="fh-stat-icon-wrap" style="color:var(--accent-2);"><i class="bi bi-star-fill"></i></div>
+        {% if avg_rating is not none %}
+        <span class="fh-stat-num" style="font-size:clamp(18px,2vw,24px);" data-count-target="{{ '%.6f'|format(avg_rating) }}" data-count-type="rating" data-count-suffix=" out of 5">{{ "%.1f"|format(avg_rating) }} out of 5</span>
+        <span class="fh-stat-label">Average Rating ({{ review_count }} {{ 'review' if review_count == 1 else 'reviews' }})</span>
+        {% else %}
+        <span class="fh-stat-num" style="font-size:clamp(16px,1.7vw,21px);" data-empty-stat="true">No ratings yet</span>
+        <span class="fh-stat-label">Average Rating</span>
+        {% endif %}
+      </div>
     </div>
   </div>
 </section>
@@ -107,17 +127,17 @@
 <section class="fh-trust-section">
   <div class="container">
     <div style="text-align:center;margin-bottom:40px;position:relative;z-index:1;">
-      <div class="fh-section-eyebrow" style="color:var(--gold-light);">Why FreelanceHub?</div>
-      <h2 class="fh-section-title" style="color:white;">Built for trust &amp; quality</h2>
+      <div class="fh-section-eyebrow" style="color:var(--gold-light);">How This Demo Works</div>
+      <h2 class="fh-section-title" style="color:white;">What is actually built</h2>
     </div>
     <div class="fh-trust-grid" style="position:relative;z-index:1;">
       {% for icon, title, desc, color in [
-        ("🔒","Secure Payments","All transactions are encrypted and held safely until work is delivered","rgba(108,99,255,.25)"),
-        ("💬","Pre-Purchase Chat","Discuss requirements with sellers before committing any payment","rgba(67,217,173,.25)"),
-        ("⭐","Verified Reviews","Only buyers who completed orders can leave reviews — no fakes","rgba(245,166,35,.25)"),
-        ("🛡️","Satisfaction Promise","Dispute resolution by our team if anything goes wrong","rgba(255,101,132,.25)"),
-        ("⚡","Fast Delivery","Choose sellers by delivery time — as fast as 24 hours","rgba(108,99,255,.25)"),
-        ("🇮🇳","Made in India","Built specifically for the Indian freelance ecosystem","rgba(67,217,173,.25)")
+        ("🧪","Simulated Checkout","Demo order flow with generated reference IDs — no card details or real money collected","rgba(108,99,255,.25)"),
+        ("💬","Inquiry & Order Chat","Pre-purchase inquiry threads and participant order chat persisted in SQLite","rgba(67,217,173,.25)"),
+        ("⭐","Completed-Order Reviews","Reviews require a completed demo order, limited to one review per buyer per service","rgba(245,166,35,.25)"),
+        ("🔎","Keyword Search & Hints","Search, assistant replies, and category hints use deterministic keyword matching","rgba(255,101,132,.25)"),
+        ("📦","Full Order Workflow","Status transitions, revision requests, milestones, custom offers, and CSV export","rgba(108,99,255,.25)"),
+        ("🗂️","Sample & Local Data","Seeded listings are marked as sample items and separated from user-created listings","rgba(67,217,173,.25)")
       ] %}
       <div class="fh-trust-item">
         <div class="fh-trust-icon-wrap" style="background:{{ color }};"><span class="fh-trust-icon">{{ icon }}</span></div>
@@ -136,7 +156,7 @@
       <div>
         <div class="fh-section-eyebrow">✨ Handpicked</div>
         <h2 class="fh-section-title">Featured Services</h2>
-        <p class="fh-section-subtitle">Quality services from our top-rated freelancers</p>
+        <p class="fh-section-subtitle">Most recently listed services (includes sample demo data)</p>
       </div>
       <a href="{{ url_for('recommendations') }}" class="btn-outline-fh btn-sm-fh">Personalised Picks <i class="bi bi-stars"></i></a>
     </div>
@@ -146,22 +166,23 @@
   </div>
 </section>
 
-<!-- ══════ TESTIMONIALS ══════ -->
+<!-- ══════ TESTIMONIALS (FICTIONAL EXAMPLES) ══════ -->
 <section class="section-pad" style="background:var(--surface-2);">
   <div class="container">
     <div class="fh-section-header" style="text-align:center;margin-bottom:28px;">
-      <div class="fh-section-eyebrow">Loved by Clients</div>
-      <h2 class="fh-section-title">What our community says</h2>
+      <div class="fh-section-eyebrow">Fictional Example Cards</div>
+      <h2 class="fh-section-title">Sample feedback layout</h2>
+      <p class="fh-section-subtitle" style="max-width:560px;margin:8px auto 0;">Illustrative fictional examples shown for UI layout purposes only &mdash; these are not real customer reviews.</p>
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;max-width:960px;margin:0 auto;width:100%;">
       {% for quote, name, role, color in [
-        ("FreelanceHub helped me find an incredible logo designer in under 24 hours. The quality was outstanding and the price was totally fair. The pre-purchase chat feature really builds confidence!","Rahul Mehta","Startup Founder, Mumbai","var(--accent)"),
-        ("As a freelancer, this platform has completely transformed my income. The interface is beautiful, orders come regularly, and the payment system is rock-solid.","Priya Sharma","UI/UX Designer, Bengaluru","var(--accent-3)"),
-        ("I've used Fiverr and Upwork — FreelanceHub blows them out of the water for Indian projects. Local context, rupee payments, and way faster response times.","Amit Verma","Marketing Head, Delhi","var(--gold)"),
+        ("Example quote: Used the inquiry chat to outline a sample logo project and tested the simulated checkout flow.","Example Buyer A","Fictional example · Demo UI","var(--accent)"),
+        ("Example quote: Explored creating a service listing with keyword category hints and deterministic price guidance.","Example Seller B","Fictional example · Demo UI","var(--accent-3)"),
+        ("Example quote: Tested browsing by category, budget filtering, saving listings, and placing a demo order.","Example Buyer C","Fictional example · Demo UI","var(--gold)"),
       ] %}
       <div class="fh-testimonial" style="--tcolor:{{ color }};">
         <div class="fh-testimonial-quote">"</div>
-        <div style="color:var(--gold);font-size:14px;margin-bottom:14px;letter-spacing:2px;">★★★★★</div>
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text-soft);margin-bottom:12px;">Fictional example</div>
         <p class="fh-testimonial-text">{{ quote }}</p>
         <div class="fh-testimonial-author">
           <div class="fh-seller-avatar-sm" style="width:40px;height:40px;font-size:15px;background:{{ color }};color:white;flex-shrink:0;">{{ name[0] }}</div>
@@ -183,21 +204,21 @@
   <div class="fh-cta-orb fh-cta-orb-3"></div>
   <div class="container" style="position:relative;z-index:2;">
     <div style="text-align:center;margin-bottom:48px;">
-      <div class="fh-cta-badge">🚀 Join 10,000+ growing businesses</div>
-      <h2 class="fh-cta-title">The smarter way to<br><span class="fh-cta-gradient">hire &amp; get hired</span></h2>
-      <p class="fh-cta-sub">India's most trusted freelance marketplace — transparent pricing, verified talent, secure payments.</p>
+      <div class="fh-cta-badge">🧪 Portfolio Demo Project</div>
+      <h2 class="fh-cta-title">Try both sides of the<br><span class="fh-cta-gradient">marketplace workflow</span></h2>
+      <p class="fh-cta-sub">Create local buyer and seller accounts to test listings, inquiries, simulated checkout, revisions, milestones, and reviews.</p>
     </div>
     <div class="fh-cta-cards">
       <!-- Buyer card -->
       <div class="fh-cta-card fh-cta-card-buyer">
         <div class="fh-cta-card-icon">🛍️</div>
-        <div class="fh-cta-card-label">For Businesses</div>
-        <h3 class="fh-cta-card-title">Find the perfect freelancer</h3>
-        <p class="fh-cta-card-desc">Browse thousands of verified services across design, development, writing and more.</p>
+        <div class="fh-cta-card-label">Buyer Workflow</div>
+        <h3 class="fh-cta-card-title">Browse &amp; place a demo order</h3>
+        <p class="fh-cta-card-desc">Filter sample and local listings by category, keywords, and budget, then try simulated checkout.</p>
         <ul class="fh-cta-list">
-          <li><i class="bi bi-check-circle-fill"></i> Post jobs for free</li>
-          <li><i class="bi bi-check-circle-fill"></i> Chat before you pay</li>
-          <li><i class="bi bi-check-circle-fill"></i> Satisfaction guaranteed</li>
+          <li><i class="bi bi-check-circle-fill"></i> Post buyer requests</li>
+          <li><i class="bi bi-check-circle-fill"></i> Message sellers before ordering</li>
+          <li><i class="bi bi-check-circle-fill"></i> No real money charged</li>
         </ul>
         <a href="{{ url_for('browse') }}" class="fh-cta-btn fh-cta-btn-primary">Browse Services <i class="bi bi-arrow-right"></i></a>
       </div>
@@ -207,13 +228,13 @@
       <!-- Seller card -->
       <div class="fh-cta-card fh-cta-card-seller">
         <div class="fh-cta-card-icon">⭐</div>
-        <div class="fh-cta-card-label">For Freelancers</div>
-        <h3 class="fh-cta-card-title">Turn your skills into income</h3>
-        <p class="fh-cta-card-desc">Create your service, set your price, and start earning from India's fastest-growing platform.</p>
+        <div class="fh-cta-card-label">Seller Workflow</div>
+        <h3 class="fh-cta-card-title">List services &amp; manage orders</h3>
+        <p class="fh-cta-card-desc">Create demo listings with keyword category hints and deterministic category-based price guidance.</p>
         <ul class="fh-cta-list">
-          <li><i class="bi bi-check-circle-fill"></i> Free to join &amp; list</li>
-          <li><i class="bi bi-check-circle-fill"></i> Instant rupee payouts</li>
-          <li><i class="bi bi-check-circle-fill"></i> Grow your reputation</li>
+          <li><i class="bi bi-check-circle-fill"></i> Manage packages &amp; FAQs</li>
+          <li><i class="bi bi-check-circle-fill"></i> Send custom offers in chat</li>
+          <li><i class="bi bi-check-circle-fill"></i> Track milestones &amp; export CSV</li>
         </ul>
         {% if not current_user %}
         <a href="{{ url_for('signup') }}" class="fh-cta-btn fh-cta-btn-accent">Start Selling Free <i class="bi bi-arrow-right"></i></a>
@@ -256,6 +277,14 @@
 <script src="{{ url_for('static', filename='js/hero-v13-voronoi.js') }}" defer></script>
 <script>
 let heroTimer;
+function fhEscapeHtml(str) {
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
 function heroAutocomplete(q) {
   clearTimeout(heroTimer);
   const box = document.getElementById('hero-autocomplete-results');
@@ -265,11 +294,11 @@ function heroAutocomplete(q) {
     const data = await res.json();
     if (!data.length) { box.style.display='none'; return; }
     box.innerHTML = data.map(r =>
-      `<a href="/services/${r.id}" class="autocomplete-item">
+      `<a href="/services/${Number(r.id)}" class="autocomplete-item">
         <i class="bi bi-search" style="color:var(--text-soft);font-size:13px;"></i>
-        <span style="flex:1;">${r.title}</span>
-        <span class="cat-badge">${r.category}</span>
-        <span class="price-tag">Rs.${r.price.toLocaleString('en-IN')}</span>
+        <span style="flex:1;">${fhEscapeHtml(r.title)}</span>
+        <span class="cat-badge">${fhEscapeHtml(r.category)}</span>
+        <span class="price-tag">Rs.${Number(r.price).toLocaleString('en-IN')}</span>
       </a>`
     ).join('');
     box.style.display = 'block';

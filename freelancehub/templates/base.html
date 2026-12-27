@@ -11,12 +11,12 @@
     })();
   </script>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}" />
   <link rel="apple-touch-icon" href="{{ url_for('static', filename='favicon.svg') }}" />
   <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}" />
-  <title>{% block title %}FreelanceHub — India's Premium Freelance Marketplace{% endblock %}</title>
-  <meta name="description" content="Hire top freelancers for design, development, writing, marketing, video and more. FreelanceHub — India's most trusted freelance marketplace." />
+  <title>{% block title %}FreelanceHub — Portfolio Demo Freelance Marketplace{% endblock %}</title>
+  <meta name="description" content="FreelanceHub is a portfolio demo freelance marketplace built with Flask, SQLite, and Vanilla JS. Listings include sample data and checkout is simulated." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
@@ -211,14 +211,7 @@
             <span class="fh-logo-sub">Hire · Create · Grow</span>
           </div>
         </a>
-        <p class="fh-footer-tagline">India's premium marketplace for creative professionals &amp; innovative businesses.</p>
-        <div class="fh-footer-social" style="margin-top:20px;">
-          <a href="#" class="fh-social-btn" title="Facebook"><i class="bi bi-facebook"></i></a>
-          <a href="#" class="fh-social-btn" title="Instagram"><i class="bi bi-instagram"></i></a>
-          <a href="#" class="fh-social-btn" title="X" style="font-weight:900;font-size:13px;">𝕏</a>
-          <a href="#" class="fh-social-btn" title="LinkedIn"><i class="bi bi-linkedin"></i></a>
-          <a href="#" class="fh-social-btn" title="YouTube"><i class="bi bi-youtube"></i></a>
-        </div>
+        <p class="fh-footer-tagline">Portfolio demo freelance marketplace built with Flask, SQLite &amp; Vanilla JS.</p>
       </div>
       <div>
         <p class="fh-footer-heading">Marketplace</p>
@@ -246,28 +239,21 @@
         <p class="fh-footer-heading">Support</p>
         <ul class="fh-footer-links">
           <li><a href="{{ url_for('help_center') }}">Help Center</a></li>
-          <li><a href="{{ url_for('support') }}">Contact Support</a></li>
-          <li><a href="#">Privacy Policy</a></li>
-          <li><a href="#">Terms of Service</a></li>
+          <li><a href="{{ url_for('support') }}">Support Ticket Demo</a></li>
         </ul>
-        <p class="fh-footer-heading" style="margin-top:20px;">Payment</p>
+        <p class="fh-footer-heading" style="margin-top:20px;">Simulated Options</p>
         <div class="fh-footer-pay-tags">
-          <span class="fh-pay-tag">UPI</span>
-          <span class="fh-pay-tag">Cards</span>
-          <span class="fh-pay-tag">Net Banking</span>
-          <span class="fh-pay-tag">PayPal</span>
-          <span class="fh-pay-tag">Wallets</span>
+          <span class="fh-pay-tag">UPI (Demo)</span>
+          <span class="fh-pay-tag">Card (Demo)</span>
+          <span class="fh-pay-tag">Net Banking (Demo)</span>
+          <span class="fh-pay-tag">PayPal (Demo)</span>
+          <span class="fh-pay-tag">Wallet (Demo)</span>
         </div>
       </div>
     </div>
     <div class="fh-footer-divider"></div>
     <div class="fh-footer-bottom">
-      <p class="fh-footer-copy">&copy; 2025 FreelanceHub Technologies Pvt. Ltd. — Built with Flask &middot; SQLite &middot; Love in India 🇮🇳</p>
-      <div style="display:flex;gap:16px;flex-wrap:wrap;">
-        <a href="#" style="font-size:12px;color:rgba(255,255,255,.3);text-decoration:none;">Privacy</a>
-        <a href="#" style="font-size:12px;color:rgba(255,255,255,.3);text-decoration:none;">Terms</a>
-        <a href="#" style="font-size:12px;color:rgba(255,255,255,.3);text-decoration:none;">Cookies</a>
-      </div>
+      <p class="fh-footer-copy">FreelanceHub &mdash; Portfolio demo project. Listings include sample data; checkout is simulated and no money changes hands.</p>
     </div>
   </div>
 </footer>
@@ -294,16 +280,16 @@
 </nav>
 {% endif %}
 
-<button class="fh-chat-toggle" onclick="toggleChat()" id="chatToggle" title="Chat with AI Assistant">
-  <i class="bi bi-robot" id="chatToggleIcon"></i>
+<button class="fh-chat-toggle" onclick="toggleChat()" id="chatToggle" title="Keyword Assistant">
+  <i class="bi bi-chat-square-text" id="chatToggleIcon"></i>
 </button>
 
 <div class="fh-chatbox" id="chatbox">
   <div class="fh-chatbox-header">
-    <div class="fh-chatbox-avatar">🤖</div>
+    <div class="fh-chatbox-avatar">🔎</div>
     <div class="fh-chatbox-info">
-      <div class="fh-chatbox-name">FreelanceHub AI</div>
-      <div class="fh-chatbox-status"><span class="fh-chatbox-online"></span> Online · Instant replies</div>
+      <div class="fh-chatbox-name">Listing Assistant</div>
+      <div class="fh-chatbox-status"><span class="fh-chatbox-online"></span> Keyword matching &middot; Demo search</div>
     </div>
     <button class="fh-chatbox-close" onclick="toggleChat()"><i class="bi bi-x-lg"></i></button>
   </div>
@@ -359,6 +345,22 @@ document.addEventListener('click', e => {
   syncIcon();
 })();
 
+function escapeHtml(str) {
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+function safeHref(url) {
+  if (!url) return '';
+  if (url.startsWith('/uploads/') || url.startsWith('/static/')) return url;
+  try {
+    const p = new URL(url, location.origin);
+    return (p.protocol === 'http:' || p.protocol === 'https:') ? p.href : '';
+  } catch (e) { return ''; }
+}
 let navTimer;
 function navAutocomplete(q) {
   clearTimeout(navTimer);
@@ -369,11 +371,11 @@ function navAutocomplete(q) {
     const data = await res.json();
     if (!data.length) { box.style.display='none'; return; }
     box.innerHTML = data.map(r =>
-      `<a href="/services/${r.id}" class="autocomplete-item">
+      `<a href="/services/${Number(r.id)}" class="autocomplete-item">
         <i class="bi bi-search" style="color:var(--text-soft);font-size:13px;"></i>
-        <span style="flex:1;">${r.title}</span>
-        <span class="cat-badge">${r.category}</span>
-        <span class="price-tag">Rs.${r.price.toLocaleString('en-IN')}</span>
+        <span style="flex:1;">${escapeHtml(r.title)}</span>
+        <span class="cat-badge">${escapeHtml(r.category)}</span>
+        <span class="price-tag">Rs.${Number(r.price).toLocaleString('en-IN')}</span>
       </a>`
     ).join('');
     box.style.display = 'block';
@@ -390,18 +392,18 @@ let chatOpen = false, chatHistory = [], chatGreeted = false;
 function toggleChat() {
   chatOpen = !chatOpen;
   document.getElementById('chatbox').classList.toggle('open', chatOpen);
-  document.getElementById('chatToggleIcon').className = chatOpen ? 'bi bi-x-lg' : 'bi bi-robot';
+  document.getElementById('chatToggleIcon').className = chatOpen ? 'bi bi-x-lg' : 'bi bi-chat-square-text';
   if (chatOpen && !chatGreeted) {
     chatGreeted = true;
-    setTimeout(() => addBotMessage("Hey there! 👋 I'm your FreelanceHub AI assistant. What are you looking for today?",
-      ["Find a designer","I need web development","How does payment work?","Tell me about FreelanceHub"]), 400);
+    setTimeout(() => addBotMessage("Hello! I use keyword matching and listing search (not an LLM). What sample service are you looking for?",
+      ["Find a designer","I need web development","How does checkout work?","Tell me about FreelanceHub"]), 400);
   }
 }
 function addBotMessage(text, suggestions=[]) {
   const msgs = document.getElementById('chatMessages');
   const w = document.createElement('div'); w.className = 'fh-chat-msg bot';
   const b = document.createElement('div'); b.className = 'fh-chat-bubble bot';
-  b.innerHTML = text.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>');
+  b.textContent = String(text == null ? '' : text);
   w.appendChild(b);
   if (suggestions.length) {
     const s = document.createElement('div'); s.className = 'fh-chat-suggestions';
@@ -432,8 +434,9 @@ async function sendChat() {
     const data=await res.json();hideTyping();addBotMessage(data.reply,data.suggestions||[]);
     if(data.services&&data.services.length){
       const msgs=document.getElementById('chatMessages');const sw=document.createElement('div');sw.className='fh-chat-msg bot';
-      data.services.forEach(s=>{const card=document.createElement('a');card.href=`/services/${s.id}`;card.className='fh-chat-service-card';
-      card.innerHTML=`<img src="${s.image}" alt="" class="fh-chat-service-img" onerror="this.style.display='none'"/><div style="flex:1;min-width:0;"><div class="fh-chat-service-title">${s.title}</div><div style="margin-top:3px;"><span class="fh-chat-service-price">Rs.${s.price.toLocaleString('en-IN')}</span>${s.rating>0?`<span style="font-size:11px;color:#8888aa;margin-left:6px;">⭐${s.rating}</span>`:''}</div></div><i class="bi bi-arrow-right" style="color:var(--accent);flex-shrink:0;"></i>`;
+      data.services.forEach(s=>{const card=document.createElement('a');card.href=`/services/${Number(s.id)}`;card.className='fh-chat-service-card';
+      const imgUrl = safeHref(s.image);
+      card.innerHTML=`${imgUrl ? `<img src="${escapeHtml(imgUrl)}" alt="" class="fh-chat-service-img" onerror="this.style.display='none'"/>` : ''}<div style="flex:1;min-width:0;"><div class="fh-chat-service-title">${escapeHtml(s.title)}</div><div style="margin-top:3px;"><span class="fh-chat-service-price">Rs.${Number(s.price).toLocaleString('en-IN')}</span>${s.rating>0?`<span style="font-size:11px;color:#8888aa;margin-left:6px;">⭐${Number(s.rating)}</span>`:''}</div></div><i class="bi bi-arrow-right" style="color:var(--accent);flex-shrink:0;"></i>`;
       sw.appendChild(card);});msgs.appendChild(sw);msgs.scrollTop=msgs.scrollHeight;
     }
     chatHistory.push({role:'assistant',content:data.reply});
@@ -462,7 +465,7 @@ async function toggleAvailability(btn) {
       dot.style.background = 'var(--accent-3)'; label.textContent = 'Available';
       btn.style.color = 'var(--accent-3)'; btn.style.borderColor = 'var(--accent-3)';
     } else {
-      dot.style.background = 'var(--accent-2)'; label.textContent = 'Set as Busy';
+      dot.style.background = 'var(--accent-2)'; label.textContent = 'Unavailable';
       btn.style.color = 'var(--accent-2)'; btn.style.borderColor = 'var(--accent-2)';
     }
   } catch(e) {}

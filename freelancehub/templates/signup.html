@@ -12,7 +12,7 @@
     <h2 style="font-family:var(--font-display);font-size:2.2rem;font-weight:800;color:white;line-height:1.2;margin-bottom:20px;">Start your journey<br><span style="background:linear-gradient(135deg,#43d9ad,#6c63ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">today for free</span></h2>
     <p style="color:rgba(255,255,255,.55);font-size:15px;line-height:1.7;margin-bottom:36px;">Whether you want to hire the best talent or offer your skills — FreelanceHub is where careers and businesses grow.</p>
     <div style="display:flex;flex-direction:column;gap:14px;">
-      {% for icon,text in [("🎯","Find the perfect service in minutes"),("💰","Transparent pricing, no hidden fees"),("🤝","Chat with sellers before you pay"),("✅","Verified reviews from real buyers")] %}
+      {% for icon,text in [("🎯","Browse and filter demo listings"),("🧪","Simulated checkout with no real charges"),("🤝","Pre-purchase inquiry chat"),("⭐","One review per completed order")] %}
       <div style="display:flex;align-items:center;gap:12px;"><span style="font-size:1.3rem;">{{icon}}</span><span style="color:rgba(255,255,255,.7);font-size:14px;">{{text}}</span></div>
       {% endfor %}
     </div>
@@ -56,7 +56,7 @@
         </div>
       </div>
       <button type="submit" class="btn-primary-fh" style="justify-content:center;width:100%;height:50px;font-size:16px;">Create Free Account <i class="bi bi-arrow-right"></i></button>
-      <p style="font-size:12px;color:var(--text-soft);text-align:center;">By signing up, you agree to our <a href="#" style="color:var(--accent);">Terms of Service</a> and <a href="#" style="color:var(--accent);">Privacy Policy</a></p>
+      <p style="font-size:12px;color:var(--text-soft);text-align:center;">Portfolio demo only &mdash; do not reuse a real password or submit sensitive personal data.</p>
     </form>
     <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border);text-align:center;">
       <p style="font-size:14px;color:var(--text-soft);">Already have an account? <a href="{{ url_for('login') }}" style="color:var(--accent);font-weight:600;">Log in →</a></p>
