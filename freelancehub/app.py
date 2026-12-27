@@ -1530,6 +1530,9 @@ def register_routes(flask_app):
             if session["user_id"] == inquiry["seller_id"] and int(inquiry["seller_deleted"] or 0):
                 flash("Conversation was deleted.", "info")
                 return redirect(url_for("inquiries"))
+            if inquiry["status"] != "open":
+                flash("This inquiry is closed and no longer accepts new messages.", "warning")
+                return redirect(url_for("inquiry_detail", inquiry_id=inquiry_id))
             db.execute(
                 "INSERT INTO messages (inquiry_id, sender_id, content) VALUES (?, ?, ?)",
                 (inquiry_id, session["user_id"], content),
@@ -1695,21 +1698,18 @@ def register_routes(flask_app):
             tags_raw = request.form.get("tags", "").strip()
             image_url = request.form.get("image_url", "").strip()
             uploaded_file = request.files.get("image_file")
-            uploaded_image_url = None
-            upload_error = None
-            if uploaded_file and uploaded_file.filename:
-                uploaded_image_url = _save_upload(
-                    uploaded_file,
-                    allowed_exts=ALLOWED_EXTENSIONS,
-                    prefix="svc_",
-                    require_image_header=True,
-                )
-                if not uploaded_image_url:
-                    upload_error = "Uploaded file must be a valid PNG, JPG, GIF, or WEBP image."
             with get_db() as db:
                 errors, cat_row = _validate_service_form(db, title, description, price, delivery_days, category_id, image_url)
-                if upload_error:
-                    errors.append(upload_error)
+                uploaded_image_url = None
+                if not errors and uploaded_file and uploaded_file.filename:
+                    uploaded_image_url = _save_upload(
+                        uploaded_file,
+                        allowed_exts=ALLOWED_EXTENSIONS,
+                        prefix="svc_",
+                        require_image_header=True,
+                    )
+                    if not uploaded_image_url:
+                        errors.append("Uploaded file must be a valid PNG, JPG, GIF, or WEBP image.")
                 if errors:
                     for e in errors:
                         flash(e, "danger")
@@ -1767,9 +1767,9 @@ def register_routes(flask_app):
                 tags_raw = request.form.get("tags", "").strip()
                 image_url = request.form.get("image_url", "").strip()
                 uploaded_file = request.files.get("image_file")
+                errors, cat_row = _validate_service_form(db, title, description, price, delivery_days, category_id, image_url)
                 uploaded_image_url = None
-                upload_error = None
-                if uploaded_file and uploaded_file.filename:
+                if not errors and uploaded_file and uploaded_file.filename:
                     uploaded_image_url = _save_upload(
                         uploaded_file,
                         allowed_exts=ALLOWED_EXTENSIONS,
@@ -1777,10 +1777,7 @@ def register_routes(flask_app):
                         require_image_header=True,
                     )
                     if not uploaded_image_url:
-                        upload_error = "Uploaded file must be a valid PNG, JPG, GIF, or WEBP image."
-                errors, cat_row = _validate_service_form(db, title, description, price, delivery_days, category_id, image_url)
-                if upload_error:
-                    errors.append(upload_error)
+                        errors.append("Uploaded file must be a valid PNG, JPG, GIF, or WEBP image.")
                 if errors:
                     for e in errors:
                         flash(e, "danger")
@@ -2007,6 +2004,8 @@ def register_routes(flask_app):
         package_idx = request.form.get("package_idx", type=int)
         if payment_method not in VALID_PAYMENT_METHODS:
             flash("Please select a valid simulated payment option.", "danger")
+            if package_idx is not None:
+                return redirect(url_for("checkout", service_id=service_id, package=package_idx))
             return redirect(url_for("checkout", service_id=service_id))
         with get_db() as db:
             service = db.execute(
@@ -2089,7 +2088,7 @@ def register_routes(flask_app):
             order = db.execute(
                 """
                 SELECT o.*, s.title as service_title, s.description as service_desc,
-                       s.id as svc_id, s.image_url, s.delivery_days,
+                       s.id as svc_id, s.image_url, s.delivery_days, s.packages as service_packages,
                        buyer.name as buyer_name, seller.name as seller_name
                 FROM orders o
                 JOIN services s ON o.service_id=s.id
@@ -2105,6 +2104,11 @@ def register_routes(flask_app):
             if session["user_id"] not in (order["buyer_id"], order["seller_id"]) and not session.get("is_admin"):
                 flash("Access denied.", "danger")
                 return redirect(url_for("my_orders"))
+            order_dict = dict(order)
+            pkg_idx = order_dict.get("package_id")
+            pkgs = _parse_packages(order_dict.get("service_packages"))
+            if pkg_idx is not None and 0 <= pkg_idx < len(pkgs):
+                order_dict["delivery_days"] = pkgs[pkg_idx].get("delivery_days", order_dict["delivery_days"])
             messages = db.execute(
                 """SELECT m.*, u.name as sender_name FROM messages m JOIN users u ON m.sender_id=u.id
                    WHERE m.order_id=? ORDER BY m.created_at ASC""",
@@ -2118,7 +2122,7 @@ def register_routes(flask_app):
                 "SELECT * FROM order_milestones WHERE order_id=? ORDER BY created_at ASC",
                 (order_id,),
             ).fetchall()
-        return render_template("order_detail.html", order=order, messages=messages, milestones=milestones)
+        return render_template("order_detail.html", order=order_dict, messages=messages, milestones=milestones)
 
     @flask_app.route("/orders/<int:order_id>/update-status", methods=["POST"])
     @login_required
@@ -2173,29 +2177,33 @@ def register_routes(flask_app):
     @login_required
     def send_message(order_id):
         content = request.form.get("content", "").strip()
-        attachment_url = None
         f = request.files.get("attachment")
-        if f and f.filename:
-            ext = f.filename.rsplit(".", 1)[-1].lower() if "." in f.filename else ""
-            if ext not in ALLOWED_ATTACHMENT_EXTENSIONS:
-                flash("Unsupported attachment file type.", "warning")
-                return redirect(url_for("order_detail", order_id=order_id))
-            attachment_url = _save_upload(
-                f,
-                allowed_exts=ALLOWED_ATTACHMENT_EXTENSIONS,
-                prefix=f"order_{order_id}_{session['user_id']}_",
-                require_image_header=(ext in ALLOWED_EXTENSIONS),
-            )
-            if not attachment_url:
-                flash("Attachment could not be verified as a valid file.", "danger")
-                return redirect(url_for("order_detail", order_id=order_id))
-        if not content and not attachment_url:
+        has_file = bool(f and f.filename)
+        if not content and not has_file:
             return redirect(url_for("order_detail", order_id=order_id))
         with get_db() as db:
             order = db.execute("SELECT * FROM orders WHERE id=?", (order_id,)).fetchone()
             if not order or session["user_id"] not in (order["buyer_id"], order["seller_id"]):
                 flash("Access denied.", "danger")
                 return redirect(url_for("my_orders"))
+            if order["status"] == "cancelled":
+                flash("Cannot send messages on a cancelled order.", "warning")
+                return redirect(url_for("order_detail", order_id=order_id))
+            attachment_url = None
+            if has_file:
+                ext = f.filename.rsplit(".", 1)[-1].lower() if "." in f.filename else ""
+                if ext not in ALLOWED_ATTACHMENT_EXTENSIONS:
+                    flash("Unsupported attachment file type.", "warning")
+                    return redirect(url_for("order_detail", order_id=order_id))
+                attachment_url = _save_upload(
+                    f,
+                    allowed_exts=ALLOWED_ATTACHMENT_EXTENSIONS,
+                    prefix=f"order_{order_id}_{session['user_id']}_",
+                    require_image_header=(ext in ALLOWED_EXTENSIONS),
+                )
+                if not attachment_url:
+                    flash("Attachment could not be verified as a valid file.", "danger")
+                    return redirect(url_for("order_detail", order_id=order_id))
             db.execute(
                 "INSERT INTO messages (order_id, sender_id, content, attachment_url) VALUES (?, ?, ?, ?)",
                 (order_id, session["user_id"], content or "", attachment_url),
@@ -2468,7 +2476,9 @@ def register_routes(flask_app):
 
     @flask_app.route("/api/chat", methods=["POST"])
     def api_chat():
-        data = request.get_json(silent=True) or {}
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict):
+            data = {}
         message = str(data.get("message", "")).strip()
         message_lower = message.lower()
         with get_db() as db:
@@ -3187,6 +3197,9 @@ def register_routes(flask_app):
         title = request.form.get("title", "").strip()
         description = request.form.get("description", "").strip()
         image_url = request.form.get("image_url", "").strip()
+        if not title:
+            flash("Title is required.", "danger")
+            return redirect(url_for("account") + "#portfolio")
         if image_url and not is_safe_url(image_url, allow_relative=True):
             flash("Image URL must start with http://, https://, /uploads/, or /static/.", "danger")
             return redirect(url_for("account") + "#portfolio")
@@ -3202,9 +3215,6 @@ def register_routes(flask_app):
                 flash("Uploaded file must be a valid PNG, JPG, GIF, or WEBP image.", "danger")
                 return redirect(url_for("account") + "#portfolio")
             image_url = uploaded
-        if not title:
-            flash("Title is required.", "danger")
-            return redirect(url_for("account") + "#portfolio")
         with get_db() as db:
             db.execute(
                 "INSERT INTO portfolio_items (seller_id, title, description, image_url) VALUES (?,?,?,?)",

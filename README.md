@@ -125,7 +125,7 @@ python -m flask --app freelancehub/app.py create-admin --email you@example.com -
 python -m flask --app freelancehub/app.py set-admin-password --email you@example.com
 ```
 
-Both commands require a password of at least 10 characters and never print passwords to stdout.
+Both commands require a password of at least 10 characters, never print passwords to stdout, and require `SECRET_KEY` (or `FLASK_DEBUG=true` locally) to be set in the environment so app initialization fails closed in production.
 
 ---
 

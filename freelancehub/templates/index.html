@@ -65,7 +65,7 @@
       <div class="fh-stat">
         <div class="fh-stat-icon-wrap" style="color:var(--gold);"><i class="bi bi-bag-check-fill"></i></div>
         <span class="fh-stat-num" data-count-target="{{ completed_orders }}" data-count-type="int" data-count-suffix=" completed">{{ completed_orders }} completed</span>
-        <span class="fh-stat-label">{{ 'Order Status Count' if completed_orders == 1 else 'Completed Orders' }}</span>
+        <span class="fh-stat-label">{{ 'Completed Order' if completed_orders == 1 else 'Completed Orders' }}</span>
       </div>
       <div class="fh-stat-divider"></div>
       <div class="fh-stat">
