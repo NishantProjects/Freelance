@@ -10,8 +10,36 @@ PKG_DIR = REPO_ROOT / "freelancehub"
 if str(PKG_DIR) not in sys.path:
     sys.path.insert(0, str(PKG_DIR))
 
+from flask.testing import FlaskClient  # noqa: E402
 import pytest  # noqa: E402
 import app as fh_app  # noqa: E402
+
+
+class _CsrfTestClient(FlaskClient):
+    """Test client that sends real Flask-WTF CSRF tokens (CSRF stays ENABLED)."""
+
+    def _current_csrf_token(self):
+        from flask import session as flask_session
+        from flask_wtf.csrf import generate_csrf
+
+        with self.session_transaction() as sess:
+            with self.application.test_request_context():
+                if "csrf_token" in sess:
+                    flask_session["csrf_token"] = sess["csrf_token"]
+                token = generate_csrf()
+                sess["csrf_token"] = flask_session["csrf_token"]
+                return token
+
+    def open(self, *args, **kwargs):
+        method = (kwargs.get("method") or (args[1] if len(args) > 1 else "GET")).upper()
+        if method in ("POST", "PUT", "PATCH", "DELETE") and kwargs.pop("include_csrf", True):
+            headers = dict(kwargs.get("headers") or {})
+            if not any(k.lower() in ("x-csrftoken", "x-csrf-token") for k in headers):
+                token = self._current_csrf_token()
+                if token:
+                    headers["X-CSRFToken"] = token
+            kwargs["headers"] = headers
+        return super().open(*args, **kwargs)
 
 
 @pytest.fixture()
@@ -33,7 +61,14 @@ def app(tmp_path):
 
 @pytest.fixture()
 def client(app):
+    app.test_client_class = _CsrfTestClient
     return app.test_client()
+
+
+@pytest.fixture()
+def raw_client(app):
+    """Unwrapped Flask test client for verifying missing/invalid CSRF rejection."""
+    return FlaskClient(app, app.response_class)
 
 
 @pytest.fixture()

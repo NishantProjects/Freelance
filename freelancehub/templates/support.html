@@ -27,6 +27,7 @@
     <div class="fh-panel">
       <div class="fh-panel-title">📝 Submit a Support Ticket</div>
       <form method="POST" action="{{ url_for('support') }}" style="display:flex;flex-direction:column;gap:18px;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;" class="form-2col">
           <div>
             <label class="fh-form-label">Your Name <span style="color:var(--accent-2);">*</span></label>

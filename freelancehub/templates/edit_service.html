@@ -16,6 +16,7 @@
 <div class="section-pad">
   <div class="container" style="max-width:900px;margin:0 auto;padding:0 20px;">
     <form method="POST" action="{{ url_for('edit_service', service_id=service.id) }}" enctype="multipart/form-data">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
       <div style="display:grid;grid-template-columns:1fr 300px;gap:24px;align-items:start;" class="post-grid">
         <div>
           <div class="fh-panel" style="margin-bottom:20px;">
@@ -91,6 +92,7 @@
           <div class="fh-panel" style="margin-top:16px;border-color:rgba(255,101,132,.25);background:rgba(255,101,132,.04);">
             <div style="font-size:13px;font-weight:700;color:var(--accent-2);margin-bottom:10px;"><i class="bi bi-exclamation-triangle me-1"></i>Danger Zone</div>
             <form method="POST" action="{{ url_for('delete_service', service_id=service.id) }}" onsubmit="return confirm('Permanently delete this service? This cannot be undone.')">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
               <button type="submit" class="btn-outline-fh btn-sm-fh" style="width:100%;justify-content:center;color:var(--accent-2);border-color:var(--accent-2);">🗑️ Delete Service</button>
             </form>
           </div>

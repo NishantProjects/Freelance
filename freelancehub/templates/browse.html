@@ -87,6 +87,7 @@
           <span style="margin-left:auto;font-size:13px;color:var(--text-soft);">{{ total }} results</span>
           {% if current_user and (search or selected_category) %}
           <form method="POST" action="{{ url_for('save_search') }}" style="margin:0;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
             <input type="hidden" name="query" value="{{ search }}">
             <input type="hidden" name="category" value="{{ selected_category }}">
             <input type="hidden" name="label" value="{{ search or selected_category }}">

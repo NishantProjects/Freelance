@@ -55,6 +55,7 @@
               <td>
                 {% if not u.is_admin %}
                 <form method="POST" action="{{ url_for('admin_ban_user', user_id=u.id) }}" style="display:inline;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
                   <input type="hidden" name="action" value="{{ 'unban' if u.is_banned else 'ban' }}" />
                   <button type="submit" class="btn-outline-fh" style="height:30px;padding:0 12px;font-size:11px;{{ 'color:var(--accent-3);border-color:var(--accent-3);' if u.is_banned else 'color:var(--accent-2);border-color:var(--accent-2);' }}" onclick="return confirm('{{ 'Unban' if u.is_banned else 'Ban' }} this user?')">{{ 'Unban' if u.is_banned else 'Ban' }}</button>
                 </form>
@@ -83,9 +84,11 @@
               <td style="display:flex;gap:6px;align-items:center;">
                 <a href="{{ url_for('service_detail', service_id=s.id) }}" class="btn-outline-fh" style="height:28px;padding:0 10px;font-size:11px;"><i class="bi bi-eye"></i></a>
                 <form method="POST" action="{{ url_for('admin_toggle_service', service_id=s.id) }}" style="display:inline;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
                   <button type="submit" class="btn-outline-fh" style="height:28px;padding:0 10px;font-size:11px;">{{ '🙈 Hide' if s.is_approved else '✅ Show' }}</button>
                 </form>
                 <form method="POST" action="{{ url_for('admin_delete_service', service_id=s.id) }}" style="display:inline;" onsubmit="return confirm('Delete this service?')">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
                   <button type="submit" class="btn-outline-fh" style="height:28px;padding:0 10px;font-size:11px;color:var(--accent-2);border-color:var(--accent-2);"><i class="bi bi-trash"></i></button>
                 </form>
               </td>
@@ -140,6 +143,7 @@
           </div>
           <div style="flex-shrink:0;min-width:240px;">
             <form method="POST" action="{{ url_for('admin_reply_ticket', ticket_id=t.id) }}" style="display:flex;flex-direction:column;gap:8px;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
               <textarea name="reply" class="fh-textarea" placeholder="Write reply..." style="min-height:80px;font-size:13px;"></textarea>
               <select name="status" class="fh-select" style="height:36px;font-size:13px;">
                 <option value="open" {{ 'selected' if t.status=='open' }}>Open</option>

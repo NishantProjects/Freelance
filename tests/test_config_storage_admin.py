@@ -55,7 +55,7 @@ def test_seed_demo_is_idempotent_non_privileged_and_preserves_images(app, db_ctx
         assert kept_name == "Custom Edited Seller"
 
 
-def test_cli_create_admin_and_rotate_password(app, db_ctx, monkeypatch):
+def test_cli_create_admin_and_rotate_password(app, client, db_ctx, monkeypatch):
     runner = app.test_cli_runner()
     monkeypatch.setenv("ADMIN_PASSWORD", "FirstStrongPass1!")
     res = runner.invoke(args=["create-admin", "--email", "owner@example.invalid", "--name", "Owner"])
@@ -67,7 +67,6 @@ def test_cli_create_admin_and_rotate_password(app, db_ctx, monkeypatch):
     assert dup.exit_code != 0
 
     # Login works with first password
-    client = app.test_client()
     r1 = client.post("/login", data={"email": "owner@example.invalid", "password": "FirstStrongPass1!"})
     assert r1.status_code == 302
     assert client.get("/admin").status_code == 200

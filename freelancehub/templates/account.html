@@ -30,6 +30,7 @@
         <div id="profile" class="fh-panel" style="margin-bottom:20px;">
           <div class="fh-panel-title"><i class="bi bi-person me-2" style="color:var(--accent);"></i>Profile Information</div>
           <form method="POST" action="{{ url_for('account') }}" style="display:flex;flex-direction:column;gap:16px;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
             <input type="hidden" name="action" value="profile" />
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;" class="form-2col">
               <div>
@@ -74,6 +75,7 @@
         <div class="fh-panel" style="margin-bottom:20px;">
           <div class="fh-panel-title"><i class="bi bi-calendar-check me-2" style="color:var(--accent-3);"></i>Availability</div>
           <form method="POST" action="{{ url_for('account') }}" style="display:flex;flex-direction:column;gap:16px;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
             <input type="hidden" name="action" value="availability" />
             <div style="display:flex;align-items:center;gap:14px;padding:14px;background:var(--surface-2);border-radius:var(--radius-md);">
               <label style="position:relative;display:inline-block;width:46px;height:26px;flex-shrink:0;cursor:pointer;">
@@ -103,6 +105,7 @@
         <div id="password" class="fh-panel" style="margin-bottom:20px;">
           <div class="fh-panel-title"><i class="bi bi-lock me-2" style="color:var(--accent);"></i>Change Password</div>
           <form method="POST" action="{{ url_for('account') }}" style="display:flex;flex-direction:column;gap:16px;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
             <input type="hidden" name="action" value="password" />
             <div>
               <label class="fh-form-label">Current Password</label>
@@ -145,6 +148,7 @@
                 </div>
               </div>
               <form method="POST" action="{{ url_for('delete_saved_search', ss_id=ss.id) }}" style="margin:0;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
                 <button type="submit" style="background:none;border:none;color:var(--text-soft);cursor:pointer;font-size:16px;padding:2px 4px;" title="Remove"><i class="bi bi-x-lg"></i></button>
               </form>
             </div>
@@ -175,6 +179,7 @@
                 {% if item.description %}<div style="font-size:11px;color:var(--text-soft);">{{ item.description | truncate(50) }}</div>{% endif %}
               </div>
               <form method="POST" action="{{ url_for('delete_portfolio', item_id=item.id) }}" style="position:absolute;top:6px;right:6px;" onsubmit="return confirm('Remove this portfolio item?')">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
                 <button type="submit" style="width:26px;height:26px;border-radius:50%;border:none;background:rgba(0,0,0,.55);color:white;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;"><i class="bi bi-x"></i></button>
               </form>
             </div>
@@ -187,6 +192,7 @@
           </div>
           {% endif %}
           <form method="POST" action="{{ url_for('add_portfolio') }}" enctype="multipart/form-data" style="display:flex;flex-direction:column;gap:12px;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
             <div style="font-weight:700;font-size:13px;color:var(--ink);">Add New Item</div>
             <input type="text" name="title" class="fh-input" placeholder="Project title *" required maxlength="80" />
             <textarea name="description" class="fh-textarea" placeholder="Brief description (optional)" style="min-height:70px;" maxlength="300"></textarea>
@@ -210,6 +216,7 @@
             Deleting your account will immediately log you out. For safety, we soft-delete your profile to avoid breaking order/message history.
           </p>
           <form method="POST" action="{{ url_for('delete_account') }}" onsubmit="return confirm('Delete your account? This logs you out immediately.');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
             <button type="submit" class="btn-outline-fh btn-sm-fh" style="color:var(--accent-2);border-color:var(--accent-2);">
               <i class="bi bi-trash"></i> Delete My Account
             </button>

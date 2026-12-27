@@ -39,6 +39,7 @@
       <!-- Left: Payment form -->
       <div>
         <form method="POST" action="{{ url_for('place_order', service_id=service.id) }}" id="checkoutForm">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
           {% if selected_package_idx is not none %}
           <input type="hidden" name="package_idx" value="{{ selected_package_idx }}" />
           {% endif %}

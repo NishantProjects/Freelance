@@ -8,7 +8,7 @@
       <i class="bi bi-plus-square"></i>
     </button>
     {% elif current_user and current_user.role == 'buyer' %}
-    <a href="{{ url_for('toggle_save', service_id=s.id) }}" class="fh-save-btn" onclick="event.preventDefault();fetch(this.href,{method:'POST'}).then(()=>location.reload())" title="Save">
+    <a href="{{ url_for('toggle_save', service_id=s.id) }}" class="fh-save-btn" onclick="event.preventDefault();fetch(this.href,{method:'POST',headers:{'X-CSRFToken':getCsrfToken(),'X-Requested-With':'XMLHttpRequest'}}).then(r=>{if(r.ok)location.reload();})" title="Save">
       <i class="bi bi-heart"></i>
     </a>
     {% endif %}

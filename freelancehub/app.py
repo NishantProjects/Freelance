@@ -30,6 +30,7 @@ from flask import (
     session,
     url_for,
 )
+from flask_wtf.csrf import CSRFError, CSRFProtect
 from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.utils import secure_filename
 
@@ -3315,6 +3316,27 @@ def register_routes(flask_app):
         flash("Saved search removed.", "info")
         return redirect(url_for("account"))
 
+    @flask_app.errorhandler(CSRFError)
+    def handle_csrf_error(e):
+        wants_json = (
+            request.path.startswith("/api/")
+            or request.is_json
+            or request.headers.get("X-Requested-With") == "XMLHttpRequest"
+            or (
+                request.accept_mimetypes.best == "application/json"
+                and request.accept_mimetypes[request.accept_mimetypes.best] > request.accept_mimetypes["text/html"]
+            )
+        )
+        if wants_json:
+            return jsonify({"error": "Invalid or missing CSRF token."}), 400
+        return (
+            render_template(
+                "400.html",
+                message="Your form security token (CSRF) was missing, invalid, or expired. Please refresh the page and try again.",
+            ),
+            400,
+        )
+
     @flask_app.errorhandler(404)
     def page_not_found(e):
         return render_template("404.html"), 404
@@ -3445,6 +3467,9 @@ def create_app(test_config=None):
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
         SESSION_COOKIE_SECURE=os.environ.get("SESSION_COOKIE_SECURE", "false").lower() == "true",
+        WTF_CSRF_ENABLED=True,
+        WTF_CSRF_HEADERS=["X-CSRFToken", "X-CSRF-Token"],
+        WTF_CSRF_TIME_LIMIT=3600,
         AUTO_INIT=auto_init,
         SEED_DEMO=seed_demo,
     )
@@ -3453,6 +3478,7 @@ def create_app(test_config=None):
 
     flask_app.debug = bool(test_config.get("DEBUG", debug_env)) if test_config else debug_env
 
+    CSRFProtect(flask_app)
     register_routes(flask_app)
     register_cli(flask_app)
 

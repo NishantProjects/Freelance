@@ -101,6 +101,7 @@
           <a href="{{ url_for('service_detail', service_id=s.id) }}" class="btn-outline-fh btn-sm-fh" title="View"><i class="bi bi-eye"></i></a>
           <a href="{{ url_for('edit_service', service_id=s.id) }}" class="btn-outline-fh btn-sm-fh" title="Edit"><i class="bi bi-pencil"></i></a>
           <form method="POST" action="{{ url_for('delete_service', service_id=s.id) }}" onsubmit="return confirm('Delete this service permanently?')">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
             <button type="submit" class="btn-outline-fh btn-sm-fh" style="color:var(--accent-2);border-color:var(--accent-2);" title="Delete"><i class="bi bi-trash"></i></button>
           </form>
         </div>

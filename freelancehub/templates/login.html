@@ -28,6 +28,7 @@
     <div class="fh-auth-title">Welcome back</div>
     <p class="fh-auth-sub">Log in to your FreelanceHub account</p>
     <form method="POST" action="{{ url_for('login') }}" style="display:flex;flex-direction:column;gap:18px;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
       <div>
         <label class="fh-form-label">Email address</label>
         <input type="email" name="email" class="fh-input" placeholder="you@example.com" required autocomplete="email" />

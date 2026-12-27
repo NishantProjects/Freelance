@@ -26,7 +26,7 @@ A **portfolio demo** freelance marketplace built with **Flask**, **SQLite**, and
 
 ## Local Setup
 
-Requires **Python 3.11+** (`runtime.txt` targets `3.11.8`). Test dependencies live in `requirements-dev.txt`, separate from runtime `requirements.txt`.
+Requires **Python 3.11+** (configured in `.python-version` as `3.11`, used by both Render and GitHub Actions; `runtime.txt` is retained only for legacy reference since Render's native Python runtime ignores it). Test dependencies live in `requirements-dev.txt`, separate from runtime `requirements.txt`.
 
 ### Windows (PowerShell)
 
@@ -157,6 +157,7 @@ Before deploying, an owner must confirm `SECRET_KEY`, `FLASK_DEBUG=false`, `SESS
 Freelance-main/
 ├── .env.example
 ├── .github/workflows/ci.yml
+├── .python-version
 ├── Procfile
 ├── README.md
 ├── pytest.ini
@@ -172,8 +173,11 @@ Freelance-main/
 │   └── templates/
 └── tests/
     ├── conftest.py
-    ├── test_homepage_stats.py
     ├── test_config_storage_admin.py
+    ├── test_csrf.py
+    ├── test_homepage_stats.py
+    ├── test_phase2_regressions.py
+    ├── test_seed_and_runtime.py
     ├── test_truthful_copy_and_apis.py
     └── test_workflows.py
 ```
@@ -183,7 +187,8 @@ Freelance-main/
 ## Known Limitations
 
 - SQLite is single-node local storage; multi-instance horizontal scaling is not supported.
-- State-changing POST forms do not yet include CSRF tokens.
+- State-changing POST forms, multipart uploads, and `fetch`/AJAX POST endpoints are protected by Flask-WTF `CSRFProtect`. `GET /logout` remains a link for navigation convenience.
+- `render.yaml` is configured for a disposable `$0` portfolio demo (`FREELANCEHUB_SEED_DEMO=1`, `SESSION_COOKIE_SECURE=true`, `FLASK_DEBUG=false`, `runtime: python`, `.python-version` set to `3.11`).
 - File uploads check extensions and image magic bytes (PNG/JPEG/GIF/WEBP), but do not perform full malware scanning or re-encoding.
 - The repo retains 12 inactive `hero-*.js` animation files (only `hero-v13-voronoi.js` is loaded) and `code snippets.doc` (legacy HTML report snippets).
 - Support tickets are stored in SQLite only; no email notifications are sent.

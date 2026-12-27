@@ -11,6 +11,7 @@
 <div class="section-pad">
   <div class="container" style="max-width:800px;margin:0 auto;padding:0 20px;">
     <form method="POST" id="faqForm">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
       <div id="faqList">
         {% for faq in faqs %}
         <div class="fh-panel faq-row" style="margin-bottom:16px;position:relative;">
