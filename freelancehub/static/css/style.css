@@ -846,8 +846,10 @@ a:hover{color:color-mix(in srgb,var(--accent) 80%,var(--ink));}
   .fh-hero-search-submit{padding:0 18px;font-size:13px;}
   .section-pad{padding:44px 0;}
   .section-pad-sm{padding:24px 0;}
-  .fh-stat{padding:8px 16px;}
-  .fh-stat-divider{height:24px;}
+  .fh-stat{padding:8px 6px;min-width:0;}
+  .fh-stat-divider{display:none;}
+  .fh-stats-bar-inner{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 8px;align-items:start;}
+  .fh-stat-num{font-size:20px!important;line-height:1.25;}
   .container{padding-left:16px;padding-right:16px;}
   .fh-navbar-inner{padding:0 12px;gap:8px;}
   .fh-nav-actions{gap:4px;margin-left:auto;}

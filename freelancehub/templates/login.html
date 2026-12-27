@@ -15,10 +15,10 @@
         </div>
       </a>
     </div>
-    <h2 style="font-family:var(--font-display);font-size:2.2rem;font-weight:800;color:white;line-height:1.2;margin-bottom:20px;">India's premium<br><span style="background:linear-gradient(135deg,#f5a623,#ff6584);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">freelance marketplace</span></h2>
-    <p style="color:rgba(255,255,255,.55);font-size:15px;line-height:1.7;margin-bottom:36px;">Join thousands of businesses and top freelancers growing together on FreelanceHub.</p>
+    <h2 style="font-family:var(--font-display);font-size:2.2rem;font-weight:800;color:white;line-height:1.2;margin-bottom:20px;">Portfolio demo<br><span style="background:linear-gradient(135deg,#f5a623,#ff6584);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">freelance marketplace</span></h2>
+    <p style="color:rgba(255,255,255,.55);font-size:15px;line-height:1.7;margin-bottom:36px;">Explore listings, pre-purchase inquiries, simulated checkout, revisions, milestones, and reviews built with Flask and SQLite.</p>
     <div style="display:flex;flex-direction:column;gap:14px;">
-      {% for icon,text in [("🔒","Secure escrow payments"),("💬","Pre-purchase seller chat"),("⭐","Verified buyer reviews"),("🚀","Fast project delivery")] %}
+      {% for icon,text in [("🧪","Simulated checkout — no real money"),("💬","Inquiry and order chat in SQLite"),("⭐","Completed-order review rule"),("📦","Order workflow & CSV export")] %}
       <div style="display:flex;align-items:center;gap:12px;"><span style="font-size:1.3rem;">{{icon}}</span><span style="color:rgba(255,255,255,.7);font-size:14px;">{{text}}</span></div>
       {% endfor %}
     </div>
@@ -28,6 +28,7 @@
     <div class="fh-auth-title">Welcome back</div>
     <p class="fh-auth-sub">Log in to your FreelanceHub account</p>
     <form method="POST" action="{{ url_for('login') }}" style="display:flex;flex-direction:column;gap:18px;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
       <div>
         <label class="fh-form-label">Email address</label>
         <input type="email" name="email" class="fh-input" placeholder="you@example.com" required autocomplete="email" />
@@ -45,10 +46,7 @@
       <p style="font-size:14px;color:var(--text-soft);">Don't have an account? <a href="{{ url_for('signup') }}" style="color:var(--accent);font-weight:600;">Sign up free →</a></p>
     </div>
     <div style="margin-top:16px;padding:14px;background:var(--surface-2);border-radius:var(--radius-md);font-size:12px;color:var(--text-soft);">
-      <strong style="color:var(--text-mid);">Demo accounts:</strong><br>
-      Buyer: carol@demo.com / password123<br>
-      Seller: alice@demo.com / password123<br>
-      Seller pool: seller1@demo.com to seller10@demo.com / password123
+      <strong style="color:var(--text-mid);">Local demo note:</strong> Create a new buyer or seller account via Sign Up to test workflows. No default admin password is built in; see the README for optional demo seeding and private admin CLI setup.
     </div>
   </div>
 </div>

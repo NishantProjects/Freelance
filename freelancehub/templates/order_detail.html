@@ -87,6 +87,7 @@
               <span style="font-size:14px;color:var(--ink);flex:1;">{{ ms.title }}</span>
               {% if current_user.id == order.seller_id %}
               <form method="POST" action="{{ url_for('complete_milestone', order_id=order.id, milestone_id=ms.id) }}" style="margin:0;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
                 <button type="submit" class="btn-outline-fh btn-sm-fh" style="font-size:11px;padding:2px 10px;">Done</button>
               </form>
               {% endif %}
@@ -97,6 +98,7 @@
           {% endif %}
           {% if current_user.id == order.seller_id and order.status in ('pending','active') %}
           <form method="POST" action="{{ url_for('add_milestone', order_id=order.id) }}" style="display:flex;gap:8px;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
             <input type="text" name="title" class="fh-input" placeholder="Add milestone (e.g. Design draft ready)" required style="flex:1;height:38px;font-size:13px;" maxlength="120" />
             <button type="submit" class="btn-outline-fh btn-sm-fh"><i class="bi bi-plus-lg"></i> Add</button>
           </form>
@@ -134,7 +136,7 @@
                 <div style="font-size:11px;color:var(--text-soft);">{{ 'Seller' if current_user.id == order.buyer_id else 'Buyer' }}</div>
               </div>
               <div style="margin-left:auto;font-size:12px;color:var(--accent-3);display:flex;align-items:center;gap:5px;">
-                <span style="width:6px;height:6px;border-radius:50%;background:var(--accent-3);display:inline-block;"></span> Private & Secure
+                <span style="width:6px;height:6px;border-radius:50%;background:var(--accent-3);display:inline-block;"></span> Order Participants Only
               </div>
             </div>
             <div class="fh-order-chat-messages" id="orderChatMsgs">
@@ -165,6 +167,7 @@
             {% if order.status != 'cancelled' %}
             <div class="fh-order-chat-input">
               <form action="{{ url_for('send_message', order_id=order.id) }}" method="POST" enctype="multipart/form-data" style="display:flex;flex-direction:column;gap:8px;width:100%;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
                 <div style="display:flex;gap:8px;align-items:flex-end;">
                   <textarea name="content" class="fh-textarea" placeholder="Type a message..." style="min-height:60px;flex:1;font-size:13.5px;" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();this.closest('form').submit();}"></textarea>
                   <div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0;">
@@ -187,11 +190,11 @@
       <div style="position:sticky;top:88px;">
         <!-- Order Summary -->
         <div class="fh-panel" style="margin-bottom:16px;">
-          <div class="fh-panel-title">Payment Details</div>
+          <div class="fh-panel-title">Demo Order Details</div>
           <div style="display:flex;flex-direction:column;gap:10px;">
             {% for label, value in [
-              ("Amount", order.total_price | inr),
-              ("Method", order.payment_method | payment_label),
+              ("Demo Amount", order.total_price | inr),
+              ("Option", order.payment_method | payment_label),
               ("Reference", order.payment_ref or 'N/A'),
               ("Buyer", order.buyer_name),
               ("Seller", order.seller_name)
@@ -202,6 +205,7 @@
             </div>
             {% endfor %}
           </div>
+          <p style="font-size:11.5px;color:var(--text-soft);margin-top:12px;margin-bottom:0;">Simulated demo order &mdash; no money changes hands.</p>
         </div>
 
         <!-- Actions -->
@@ -211,29 +215,36 @@
             {% if current_user.role == 'seller' and current_user.id == order.seller_id %}
               {% if order.status == 'pending' %}
               <form method="POST" action="{{ url_for('update_order_status', order_id=order.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
                 <input type="hidden" name="status" value="active" />
                 <button type="submit" class="btn-primary-fh btn-sm-fh" style="width:100%;justify-content:center;">⚡ Accept Order</button>
               </form>
               <form method="POST" action="{{ url_for('update_order_status', order_id=order.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
                 <input type="hidden" name="status" value="cancelled" />
                 <button type="submit" class="btn-outline-fh btn-sm-fh" style="width:100%;justify-content:center;color:var(--accent-2);border-color:var(--accent-2);" onclick="return confirm('Cancel this order?')">❌ Decline Order</button>
               </form>
-              {% elif order.status == 'active' %}
+              {% elif order.status == 'revision_requested' %}
               <form method="POST" action="{{ url_for('update_order_status', order_id=order.id) }}">
-                <input type="hidden" name="status" value="completed" />
-                <button type="submit" class="btn-primary-fh btn-sm-fh" style="width:100%;justify-content:center;background:var(--accent-3);" onclick="return confirm('Mark as completed?')">✅ Mark Delivered</button>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <input type="hidden" name="status" value="active" />
+                <button type="submit" class="btn-primary-fh btn-sm-fh" style="width:100%;justify-content:center;">🔄 Resubmit Work</button>
               </form>
+              {% elif order.status == 'active' %}
+              <div style="font-size:12.5px;color:var(--text-soft);padding:8px 10px;background:var(--surface-2);border-radius:var(--radius-sm);text-align:center;">Waiting for buyer to approve delivery or request a revision.</div>
               {% endif %}
             {% endif %}
 
             {% if current_user.id == order.buyer_id %}
               {% if order.status == 'pending' %}
               <form method="POST" action="{{ url_for('update_order_status', order_id=order.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
                 <input type="hidden" name="status" value="cancelled" />
                 <button type="submit" class="btn-outline-fh btn-sm-fh" style="width:100%;justify-content:center;color:var(--accent-2);border-color:var(--accent-2);" onclick="return confirm('Cancel this order?')">❌ Cancel Order</button>
               </form>
               {% elif order.status == 'active' %}
               <form method="POST" action="{{ url_for('update_order_status', order_id=order.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
                 <input type="hidden" name="status" value="completed" />
                 <button type="submit" class="btn-primary-fh btn-sm-fh" style="width:100%;justify-content:center;background:var(--accent-3);" onclick="return confirm('Mark as complete?')">✅ Approve Delivery</button>
               </form>
@@ -242,6 +253,7 @@
               </button>
               {% elif order.status == 'revision_requested' %}
               <form method="POST" action="{{ url_for('update_order_status', order_id=order.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
                 <input type="hidden" name="status" value="completed" />
                 <button type="submit" class="btn-primary-fh btn-sm-fh" style="width:100%;justify-content:center;background:var(--accent-3);" onclick="return confirm('Approve and mark complete?')">✅ Approve Delivery</button>
               </form>
@@ -272,6 +284,7 @@
       <button onclick="document.getElementById('revModal').style.display='none'" style="background:none;border:none;font-size:22px;color:var(--text-soft);cursor:pointer;">×</button>
     </div>
     <form method="POST" action="{{ url_for('request_revision', order_id=order.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
       <label class="fh-label">What needs to be changed? *</label>
       <textarea name="notes" class="fh-textarea" required rows="4"
                 placeholder="Describe exactly what you'd like revised..."></textarea>
@@ -292,7 +305,7 @@ if (mc) mc.scrollTop = mc.scrollHeight;
 
 // Delivery countdown
 (function() {
-  const createdAt = "{{ order.updated_at or order.created_at }}";
+  const createdAt = "{{ order.created_at }}";
   const deliveryDays = {{ order.delivery_days if order.delivery_days is defined else 3 }};
   const status = "{{ order.status }}";
   if (!['active','revision_requested'].includes(status)) return;

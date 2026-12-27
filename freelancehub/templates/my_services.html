@@ -101,6 +101,7 @@
           <a href="{{ url_for('service_detail', service_id=s.id) }}" class="btn-outline-fh btn-sm-fh" title="View"><i class="bi bi-eye"></i></a>
           <a href="{{ url_for('edit_service', service_id=s.id) }}" class="btn-outline-fh btn-sm-fh" title="Edit"><i class="bi bi-pencil"></i></a>
           <form method="POST" action="{{ url_for('delete_service', service_id=s.id) }}" onsubmit="return confirm('Delete this service permanently?')">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
             <button type="submit" class="btn-outline-fh btn-sm-fh" style="color:var(--accent-2);border-color:var(--accent-2);" title="Delete"><i class="bi bi-trash"></i></button>
           </form>
         </div>
@@ -111,7 +112,7 @@
     <div class="fh-empty-state" style="padding:48px 24px;">
       <div class="fh-empty-icon" style="font-size:3.5rem;">🚀</div>
       <div class="fh-empty-title">Launch your freelance career</div>
-      <div class="fh-empty-sub" style="max-width:420px;margin:0 auto 32px;">Your first service is just a few clicks away. Thousands of clients are searching for skills like yours right now.</div>
+      <div class="fh-empty-sub" style="max-width:420px;margin:0 auto 32px;">Create a sample or test listing to try the seller dashboard, inquiries, and simulated orders.</div>
       <a href="{{ url_for('post_service') }}" class="btn-primary-fh" style="margin-bottom:40px;">Post Your First Service <i class="bi bi-arrow-right"></i></a>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;max-width:700px;margin:0 auto;text-align:left;">
         {% for icon, title, tip in [

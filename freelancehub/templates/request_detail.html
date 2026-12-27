@@ -46,6 +46,7 @@
                 <span style="font-size:13px;color:var(--text-soft);"><i class="bi bi-clock"></i> {{ p.delivery_days }} day{{ 's' if p.delivery_days != 1 }}</span>
                 {% if current_user and current_user.id == req.buyer_id and req.status == 'open' and p.status == 'pending' %}
                 <form method="POST" action="{{ url_for('accept_proposal', req_id=req.id, prop_id=p.id) }}" style="margin:0;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
                   <button type="submit" class="btn-primary-fh" style="height:34px;padding:0 14px;font-size:13px;"
                           onclick="return confirm('Accept this proposal and close the request?')">
                     Accept Proposal
@@ -79,6 +80,7 @@
         <div class="fh-panel">
           <div class="fh-panel-title">Submit a Proposal</div>
           <form method="POST">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
             <div style="margin-bottom:12px;">
               <label class="fh-label">Your message *</label>
               <textarea name="message" class="fh-textarea" required placeholder="Describe how you'll deliver this..." rows="4"></textarea>
@@ -102,6 +104,7 @@
         {% if current_user and current_user.id == req.buyer_id and req.status == 'open' %}
         <div class="fh-panel" style="margin-top:14px;text-align:center;">
           <form method="POST" action="{{ url_for('close_buyer_request', req_id=req.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
             <button type="submit" class="btn-outline-fh" style="width:100%;"
                     onclick="return confirm('Close this request? No more proposals will be accepted.')">
               <i class="bi bi-x-circle"></i> Close Request

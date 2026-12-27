@@ -42,7 +42,12 @@
         </div>
 
         <!-- Title & Meta -->
-        <span class="fh-badge-accent" style="margin-bottom:12px;display:inline-flex;">{{ service.category_name }}</span>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+          <span class="fh-badge-accent">{{ service.category_name }}</span>
+          {% if service.is_demo is defined and service.is_demo %}
+          <span class="fh-badge-gold" style="font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px;">Sample Demo Listing</span>
+          {% endif %}
+        </div>
         <h1 style="font-family:var(--font-display);font-size:1.8rem;font-weight:800;color:var(--ink);margin-bottom:14px;line-height:1.2;">{{ service.title }}</h1>
 
         <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:20px;">
@@ -152,11 +157,13 @@
 
           {% if existing_inquiry %}
           <form action="{{ url_for('reply_inquiry', service_id=service.id) }}" method="POST" style="display:flex;gap:8px;align-items:flex-end;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
             <textarea name="message" class="fh-textarea" placeholder="Continue the conversation..." style="min-height:70px;flex:1;" required></textarea>
             <button type="submit" class="btn-primary-fh" style="align-self:flex-end;flex-shrink:0;height:70px;padding:0 20px;">Send <i class="bi bi-send-fill"></i></button>
           </form>
           {% else %}
           <form action="{{ url_for('start_inquiry', service_id=service.id) }}" method="POST" style="display:flex;gap:8px;align-items:flex-end;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
             <textarea name="message" class="fh-textarea" placeholder="Hi! I'm interested in this service. I need..." style="min-height:80px;flex:1;" required></textarea>
             <button type="submit" class="btn-primary-fh" style="align-self:flex-end;flex-shrink:0;height:80px;padding:0 20px;">Send <i class="bi bi-send-fill"></i></button>
           </form>
@@ -205,6 +212,7 @@
               <details style="margin-left:20px;margin-top:6px;">
                 <summary style="font-size:12px;color:var(--accent);cursor:pointer;list-style:none;font-weight:600;">↩ Reply to this review</summary>
                 <form method="POST" action="{{ url_for('reply_review', review_id=rv.id) }}" style="margin-top:8px;display:flex;gap:8px;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
                   <input type="text" name="reply" class="fh-input" placeholder="Write a professional response..." required style="flex:1;height:38px;font-size:13px;" />
                   <button type="submit" class="btn-primary-fh btn-sm-fh">Post</button>
                 </form>
@@ -225,6 +233,7 @@
           <div style="margin-top:20px;border-top:1px solid var(--border);padding-top:20px;">
             <div style="font-family:var(--font-display);font-weight:700;margin-bottom:14px;">Leave Your Review</div>
             <form action="{{ url_for('submit_review', service_id=service.id) }}" method="POST">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
               <div style="margin-bottom:14px;">
                 <div class="fh-star-input" id="starInput">
                   {% for i in [5,4,3,2,1] %}
@@ -263,9 +272,10 @@
 
           {% if current_user and current_user.id != service.seller_id %}
           <a href="{{ url_for('checkout', service_id=service.id) }}" class="btn-primary-fh" style="width:100%;justify-content:center;margin-bottom:10px;">
-            Continue to Payment <i class="bi bi-arrow-right"></i>
+            Demo Checkout <i class="bi bi-arrow-right"></i>
           </a>
           <form action="{{ url_for('toggle_save', service_id=service.id) }}" method="POST">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
             <button type="submit" class="btn-outline-fh" style="width:100%;justify-content:center;">
               <i class="bi bi-heart{{ '-fill' if is_saved else '' }}" style="{{ 'color:var(--accent-2);' if is_saved else '' }}"></i>
               {{ 'Saved' if is_saved else 'Save Service' }}
@@ -349,6 +359,7 @@
       <button onclick="document.getElementById('pkgModal').style.display='none'" style="background:none;border:none;font-size:22px;color:var(--text-soft);cursor:pointer;">×</button>
     </div>
     <form method="POST" action="{{ url_for('save_packages', service_id=service.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
       {% for tier, label, color in [('basic','Basic','#43d9ad'),('standard','Standard','#6c63ff'),('premium','Premium','#f5a623')] %}
       {% set _match = packages | selectattr('tier', 'equalto', tier) | list if packages else [] %}
       {% set pkg = _match[0] if _match else none %}

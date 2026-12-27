@@ -1,12 +1,18 @@
 services:
   - type: web
     name: freelancehub
-    env: python
-    pythonVersion: "3.11.8"
+    runtime: python
+    # Python version is configured via .python-version (3.11), which Render supports natively.
     buildCommand: pip install -r requirements.txt
     startCommand: gunicorn --chdir freelancehub app:app --workers 2 --threads 2 --bind 0.0.0.0:$PORT --timeout 120
     envVars:
       - key: SECRET_KEY
         generateValue: true
       - key: FLASK_DEBUG
-        value: false
+        value: "false"
+      - key: SESSION_COOKIE_SECURE
+        value: "true"
+      # Disposable free portfolio demo: auto-seed non-privileged sample listings when DB has none.
+      # No default admin account is created.
+      - key: FREELANCEHUB_SEED_DEMO
+        value: "1"

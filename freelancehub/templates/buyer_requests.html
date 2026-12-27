@@ -66,6 +66,7 @@
       <button onclick="document.getElementById('postModal').style.display='none'" style="background:none;border:none;font-size:22px;color:var(--text-soft);cursor:pointer;">×</button>
     </div>
     <form method="POST">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
       <div style="margin-bottom:14px;">
         <label class="fh-label">What do you need? *</label>
         <input type="text" name="title" class="fh-input" required placeholder="e.g. Logo design for my food brand" maxlength="120" />

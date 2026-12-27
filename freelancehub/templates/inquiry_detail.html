@@ -24,6 +24,7 @@
       </div>
       {% if allow_delete %}
       <form method="POST" action="{{ url_for('delete_inquiry', inquiry_id=inquiry.id) }}" style="margin:0;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
         <button type="submit" class="btn-outline-fh btn-sm-fh"
                 onclick="return confirm('Delete this conversation? The buyer will need to start a new inquiry to message you again.');">
           <i class="bi bi-trash"></i> Delete Conversation
@@ -46,7 +47,7 @@
           <div style="font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
             Inquiry chat
           </div>
-          <div style="font-size:12px;color:var(--text-soft);">Messages are stored securely and persist across logout/login.</div>
+          <div style="font-size:12px;color:var(--text-soft);">Messages are stored in the local SQLite database for this demo.</div>
         </div>
       </div>
 
@@ -68,6 +69,7 @@
 
       <form method="POST" action="{{ url_for('inquiry_message', inquiry_id=inquiry.id) }}"
             style="display:flex;gap:10px;padding:14px 16px;border-top:1px solid var(--border);background:var(--surface-2);">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
         <textarea name="message" class="fh-textarea" placeholder="Type your message..." style="min-height:66px;flex:1;" required></textarea>
         <button type="submit" class="btn-primary-fh" style="height:66px;padding:0 18px;flex-shrink:0;">
           Send <i class="bi bi-send-fill"></i>
@@ -100,9 +102,11 @@
         {% if current_user and current_user.id == inquiry.buyer_id and offer.status == 'pending' %}
         <div style="display:flex;gap:8px;flex-shrink:0;">
           <form method="POST" action="{{ url_for('accept_custom_offer', offer_id=offer.id) }}" style="margin:0;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
             <button type="submit" class="btn-primary-fh" style="height:36px;padding:0 16px;font-size:13px;">Accept & Order</button>
           </form>
           <form method="POST" action="{{ url_for('decline_custom_offer', offer_id=offer.id) }}" style="margin:0;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
             <button type="submit" class="btn-outline-fh" style="height:36px;padding:0 14px;font-size:13px;">Decline</button>
           </form>
         </div>
@@ -124,6 +128,7 @@
         <i class="bi bi-chevron-down" style="margin-left:auto;font-size:12px;color:var(--text-soft);"></i>
       </summary>
       <form method="POST" action="{{ url_for('send_custom_offer', inquiry_id=inquiry.id) }}" style="margin-top:16px;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">
           <div>
             <label class="fh-label">Price (Rs.) *</label>

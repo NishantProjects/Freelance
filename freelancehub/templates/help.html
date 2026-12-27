@@ -34,18 +34,15 @@
     <!-- Support Cards -->
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:48px;">
       {% for icon, title, desc, link, btn in [
-        ("💬","Live Chat","Chat with our AI assistant right now for instant answers","#","Open Chat"),
-        ("🎫","Submit Ticket","Send us a detailed support request","support","Submit Ticket"),
-        ("📧","Email Support","Reach us at support@freelancehub.in","mailto:support@freelancehub.in","Send Email"),
+        ("💬","Keyword Assistant","Search sample listings and get demo help using keyword matching","#","Open Assistant"),
+        ("🎫","Support Ticket Demo","Save a demo ticket locally in SQLite for admin panel review","support","Submit Ticket"),
       ] %}
       <div class="fh-support-card">
         <div class="fh-support-icon">{{ icon }}</div>
         <div style="font-family:var(--font-display);font-weight:700;font-size:15px;color:var(--ink);margin-bottom:6px;">{{ title }}</div>
         <p style="font-size:13px;color:var(--text-soft);margin-bottom:16px;">{{ desc }}</p>
-        {% if btn == "Open Chat" %}
+        {% if btn == "Open Assistant" %}
         <button onclick="toggleChat();return false;" class="btn-outline-fh btn-sm-fh" style="font-size:12px;">{{ btn }}</button>
-        {% elif link.startswith('mailto') %}
-        <a href="{{ link }}" class="btn-outline-fh btn-sm-fh" style="font-size:12px;">{{ btn }}</a>
         {% else %}
         <a href="{{ url_for(link) }}" class="btn-outline-fh btn-sm-fh" style="font-size:12px;">{{ btn }}</a>
         {% endif %}
@@ -58,12 +55,12 @@
       <div class="fh-section-eyebrow">🛍️ Buying</div>
       <h2 style="font-family:var(--font-display);font-size:1.4rem;font-weight:800;color:var(--ink);margin-bottom:16px;">Getting Started as a Buyer</h2>
       {% for q, a in [
-        ("How do I find the right service?","Use the search bar or browse by category. Filter by price, delivery time, and rating. Our AI chatbot can also help you find the perfect service based on your description."),
-        ("Can I talk to a seller before ordering?","Absolutely! Every service page has a 'Message Seller' section. You can discuss requirements, ask questions, and clarify scope before committing to a payment. We strongly recommend doing this."),
-        ("How do I place an order?","1. Find a service you like. 2. Message the seller to confirm requirements. 3. Click 'Continue to Payment'. 4. Choose your payment method. 5. Confirm the order. You'll get a private chat with the seller after payment."),
-        ("What happens after I pay?","Your payment is held securely. The seller gets notified and has 48 hours to accept. Once accepted, the work begins. You'll have a private order chat for all communication. When satisfied, approve delivery."),
-        ("Can I cancel my order?","Yes, you can cancel a Pending order before the seller accepts it. Once the order is Active (seller accepted), contact the seller first. For disputes, contact our support team."),
-        ("How do I leave a review?","Only buyers who complete and approve an order can leave reviews. Visit the service page after your order is marked complete — you'll see the review form there."),
+        ("How do I find the right service?","Use the search bar or browse by category and budget filters. The Listing Assistant uses keyword matching against titles, tags, and categories."),
+        ("Can I talk to a seller before ordering?","Yes. Every service page has a 'Message the Seller' form for pre-purchase inquiries stored in SQLite."),
+        ("How do I place a demo order?","1. Find a listing you like. 2. Optionally select a package or message the seller. 3. Click 'Continue to Payment'. 4. Pick a simulated option. 5. Click 'Place demo order' to generate a DEMO reference."),
+        ("What happens after I place a demo order?","A pending demo order is created in SQLite and an order chat opens for the two participants. No money changes hands. The seller can accept or decline, revisions can be requested while active, and the buyer approves completion."),
+        ("Can I cancel my order?","Yes. Either the buyer or seller can cancel a Pending demo order before it is accepted."),
+        ("How do I leave a review?","Reviews require a completed demo order for that service and are limited to one review per buyer per service."),
       ] %}
       <div class="fh-faq-item" data-faq="{{ q }} {{ a }}">
         <div class="fh-faq-q">{{ q }}<span class="arrow"><i class="bi bi-chevron-down"></i></span></div>
@@ -77,12 +74,12 @@
       <div class="fh-section-eyebrow">🚀 Selling</div>
       <h2 style="font-family:var(--font-display);font-size:1.4rem;font-weight:800;color:var(--ink);margin-bottom:16px;">Growing as a Seller</h2>
       {% for q, a in [
-        ("How do I become a seller?","Sign up and choose 'Offer Services' (Seller role). Once registered, go to 'Post a Service' from the navigation bar. Fill in your service details, set your price, and publish!"),
-        ("How does AI pricing suggestion work?","When you create a service, our AI analyzes your title, description, and category, then compares it against existing services to suggest an optimal price range based on real market data."),
-        ("When do I get paid?","Payments are released to sellers when the buyer marks the order as complete. Make sure your bank details are updated in account settings. Payments process within 2–3 business days."),
-        ("How do I respond to buyer inquiries?","Buyer messages appear on your service detail page. Visit the service to see and reply to pre-purchase inquiries. For order messages, use the private order chat on the order detail page."),
-        ("Can I offer multiple packages?","Currently each service has one price point. We recommend creating separate service listings for different tiers (e.g., basic logo vs premium brand package)."),
-        ("What makes a great service listing?","Use a clear, specific title. Write a detailed description covering what's included. Use a high-quality image. Set a competitive price. Add relevant tags. Services with more detail get 3x more orders."),
+        ("How do I become a seller?","Sign up and choose 'Offer Services' (Seller role). Then use 'Post a Service' to create a listing stored in the local database."),
+        ("How do category and price suggestions work?","Category suggestions use deterministic keyword scoring against titles and descriptions. Price guidance uses the average, minimum, and maximum of approved listings in that category, or a static fallback range when a category has no listings."),
+        ("How do seller earnings work?","Earnings shown on the Seller Dashboard sum total_price across completed demo orders in SQLite. No real payouts occur."),
+        ("How do I respond to buyer inquiries?","View and reply to pre-purchase threads on the Inquiries page (or on the service page). For active demo orders, use the order chat on the order detail page."),
+        ("Can I offer multiple packages?","Yes. Sellers can configure Basic, Standard, and Premium packages on their service detail page via 'Manage Packages', and buyers can carry a selected package into simulated checkout."),
+        ("How are recommendations generated?","When signed in, the 'For You' page looks at categories of services you have ordered or saved, then ranks approved listings by average rating and view count. Without history, it ranks all approved listings by rating and views."),
       ] %}
       <div class="fh-faq-item" data-faq="{{ q }} {{ a }}">
         <div class="fh-faq-q">{{ q }}<span class="arrow"><i class="bi bi-chevron-down"></i></span></div>
@@ -96,11 +93,11 @@
       <div class="fh-section-eyebrow">💳 Payments</div>
       <h2 style="font-family:var(--font-display);font-size:1.4rem;font-weight:800;color:var(--ink);margin-bottom:16px;">Payments & Billing</h2>
       {% for q, a in [
-        ("What payment methods are supported?","We support UPI (GPay, PhonePe, Paytm), Credit/Debit Cards (Visa, Mastercard, RuPay), Net Banking (all major banks), PayPal (international), Bank Transfer (NEFT/IMPS), and Digital Wallets (Paytm, Amazon Pay)."),
-        ("Are payments secure?","Yes. All transactions use 256-bit SSL encryption. Buyer payments are held in escrow and released to the seller only after the buyer approves delivery."),
-        ("Is there a platform fee?","FreelanceHub is currently free for buyers and sellers. No hidden fees, no commissions. We may introduce optional premium features in the future."),
-        ("What currency does the platform use?","All prices are in Indian Rupees (Rs./INR). International buyers can pay via PayPal which handles currency conversion automatically."),
-        ("How long do refunds take?","For cancelled pending orders, refunds process within 5–7 business days depending on your payment method and bank."),
+        ("Are payments real?","No. FreelanceHub is a portfolio demo. Checkout is completely simulated and no money changes hands. Never enter real card numbers, bank details, PINs, or OTPs."),
+        ("What are the payment method options at checkout?","UPI, Card, Net Banking, PayPal, Bank Transfer, and Digital Wallet are placeholder labels recorded on demo orders with a generated DEMO reference ID."),
+        ("Is there escrow, encryption, or payouts?","No. There is no payment processor, escrow holding, payout system, or refund processing."),
+        ("What currency is displayed?","Prices are displayed in Indian Rupees (Rs./INR) as sample demo values."),
+        ("How do refunds work?","No real charges occur, so there are no refunds. Pending demo orders can simply be marked cancelled."),
       ] %}
       <div class="fh-faq-item" data-faq="{{ q }} {{ a }}">
         <div class="fh-faq-q">{{ q }}<span class="arrow"><i class="bi bi-chevron-down"></i></span></div>
@@ -114,10 +111,10 @@
       <div class="fh-section-eyebrow">📦 Orders</div>
       <h2 style="font-family:var(--font-display);font-size:1.4rem;font-weight:800;color:var(--ink);margin-bottom:16px;">Order Management</h2>
       {% for q, a in [
-        ("What are the order statuses?","Pending: Order placed, waiting for seller to accept. Active: Seller accepted, work in progress. Completed: Buyer approved delivery. Cancelled: Order was cancelled by either party."),
-        ("How does the order chat work?","After an order is placed, a private and secure chat opens between the buyer and seller. All communication, files, and agreements can happen here. This serves as an on-platform record of everything."),
-        ("What if the seller doesn't deliver on time?","Contact the seller via the order chat first. If there's no response within 48 hours, contact our support team and we'll mediate."),
-        ("Can I extend the delivery deadline?","Yes, both parties can agree to extend via the order chat. Message your seller to request an extension."),
+        ("What are the order statuses?","Pending: Demo order placed, waiting for seller to accept or decline. Active: Seller accepted. Revision Requested: Buyer requested changes. Completed: Buyer approved delivery. Cancelled: Pending order cancelled by either participant."),
+        ("How does the order chat work?","After a demo order is placed, participants can exchange messages and allowed file attachments in the order page. Data is stored in SQLite."),
+        ("What is the difference between Custom Offers and Buyer Requests?","Accepting a custom offer inside an inquiry creates a pending demo order at the agreed price. Accepting a proposal on the Buyer Requests board marks the proposal accepted and closes the request without automatically placing an order."),
+        ("Can I export my orders?","Yes. Use 'Export Orders CSV' on an order page to download your demo order history."),
       ] %}
       <div class="fh-faq-item" data-faq="{{ q }} {{ a }}">
         <div class="fh-faq-q">{{ q }}<span class="arrow"><i class="bi bi-chevron-down"></i></span></div>
@@ -131,10 +128,10 @@
       <div class="fh-section-eyebrow">🔒 Trust & Safety</div>
       <h2 style="font-family:var(--font-display);font-size:1.4rem;font-weight:800;color:var(--ink);margin-bottom:16px;">Staying Safe on FreelanceHub</h2>
       {% for q, a in [
-        ("How does FreelanceHub prevent scams?","Only verified buyers who complete orders can leave reviews. All payments go through our secure platform — never pay outside FreelanceHub. Pre-purchase chat helps clarify everything before any money changes hands."),
-        ("What should I never share?","Never share your bank account details, passwords, or personal identity documents in chat. Never agree to pay outside the platform. Report suspicious messages to our support team immediately."),
-        ("How do I report a problem?","Use the 'Contact Support' button or submit a support ticket via Help → Contact Support. For urgent safety issues, email safety@freelancehub.in directly."),
-        ("Are reviews genuine?","Yes. We only allow reviews from accounts that have a completed order for that service. Suspicious reviews are automatically flagged and reviewed by our moderation team."),
+        ("Is this a live commercial marketplace?","No. This is a portfolio demo project. Sample seeded listings are clearly labelled with 'Sample', and checkout is simulated."),
+        ("What should I avoid entering?","Do not submit real passwords you reuse elsewhere, payment card numbers, banking credentials, OTPs, or sensitive personal documents."),
+        ("How do support tickets work?","Submitting a ticket stores a row in the local SQLite database so an admin account can view and reply in the Admin Panel. No emails are sent."),
+        ("How do reviews work?","Only users with a completed demo order for a service can post a review, and SQLite enforces at most one review per buyer per service."),
       ] %}
       <div class="fh-faq-item" data-faq="{{ q }} {{ a }}">
         <div class="fh-faq-q">{{ q }}<span class="arrow"><i class="bi bi-chevron-down"></i></span></div>
@@ -148,9 +145,9 @@
       <div style="position:absolute;inset:0;background:radial-gradient(ellipse 60% 80% at 50% 50%,rgba(108,99,255,.2) 0%,transparent 65%);pointer-events:none;"></div>
       <div style="position:relative;z-index:1;">
         <div style="font-size:2.5rem;margin-bottom:14px;">🎫</div>
-        <h3 style="font-family:var(--font-display);font-size:1.4rem;font-weight:800;color:white;margin-bottom:8px;">Still need help?</h3>
-        <p style="color:rgba(255,255,255,.5);font-size:14px;margin-bottom:24px;">Our support team responds within 24 hours on weekdays</p>
-        <a href="{{ url_for('support') }}" class="btn-primary-fh" style="display:inline-flex;">Submit a Support Ticket <i class="bi bi-arrow-right ms-2"></i></a>
+        <h3 style="font-family:var(--font-display);font-size:1.4rem;font-weight:800;color:white;margin-bottom:8px;">Try the ticket form demo</h3>
+        <p style="color:rgba(255,255,255,.5);font-size:14px;margin-bottom:24px;">Tickets are stored locally in SQLite and visible inside the Admin Panel (no email is sent).</p>
+        <a href="{{ url_for('support') }}" class="btn-primary-fh" style="display:inline-flex;">Open Support Ticket Demo <i class="bi bi-arrow-right ms-2"></i></a>
       </div>
     </div>
   </div>

@@ -5,13 +5,14 @@
   <div style="position:absolute;inset:0;background:radial-gradient(ellipse 50% 80% at 80% 50%,rgba(245,166,35,.15) 0%,transparent 65%);pointer-events:none;"></div>
   <div class="container" style="max-width:900px;margin:0 auto;padding:0 20px;position:relative;z-index:1;">
     <h1 style="font-family:var(--font-display);font-size:2rem;font-weight:800;color:white;margin-bottom:6px;">Post a New Service</h1>
-    <p style="color:rgba(255,255,255,.5);font-size:14px;">Fill in the details below. Our AI will suggest the best category and pricing.</p>
+    <p style="color:rgba(255,255,255,.5);font-size:14px;">Fill in the details below. Keyword scoring suggests a category and database/fallback stats suggest pricing.</p>
   </div>
 </div>
 
 <div class="section-pad">
   <div class="container" style="max-width:900px;margin:0 auto;padding:0 20px;">
     <form method="POST" action="{{ url_for('post_service') }}" enctype="multipart/form-data">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
       <div style="display:grid;grid-template-columns:1fr 300px;gap:24px;align-items:start;" class="post-grid">
         <div>
           <!-- Basic Info -->
@@ -89,8 +90,8 @@
           </div>
 
           <div class="fh-panel" style="background:rgba(108,99,255,.04);border-color:rgba(108,99,255,.2);margin-bottom:16px;">
-            <div style="font-size:13px;font-weight:700;color:var(--accent);margin-bottom:10px;"><i class="bi bi-robot me-1"></i>AI Assistant</div>
-            <div style="font-size:12.5px;color:var(--text-mid);line-height:1.6;">Start typing your title and description — our AI will automatically suggest the best <strong>category</strong> and <strong>pricing</strong> based on market data.</div>
+            <div style="font-size:13px;font-weight:700;color:var(--accent);margin-bottom:10px;"><i class="bi bi-sliders me-1"></i>Listing Helpers</div>
+            <div style="font-size:12.5px;color:var(--text-mid);line-height:1.6;">Category suggestions use <strong>keyword scoring</strong>. Price guidance uses the deterministic <strong>average of approved listings</strong> in that category (or a static fallback range when empty).</div>
           </div>
 
           <button type="submit" class="btn-primary-fh" style="width:100%;justify-content:center;">Publish Service <i class="bi bi-arrow-right"></i></button>
@@ -116,32 +117,19 @@ const priceEl = document.getElementById('price');
 titleEl.addEventListener('input', function() {
   const len = this.value.trim().length;
   if (!len) { fieldReset(this); return; }
-  len >= 10 ? fieldOk(this) : fieldErr(this);
+  len >= 5 ? fieldOk(this) : fieldErr(this);
 });
 
 descEl.addEventListener('input', function() {
   const len = this.value.trim().length;
   if (!len) { fieldReset(this); return; }
-  len >= 50 ? fieldOk(this) : fieldErr(this);
+  len >= 20 ? fieldOk(this) : fieldErr(this);
 });
 
 priceEl.addEventListener('input', function() {
-  const val = parseInt(this.value);
+  const val = parseInt(this.value, 10);
   if (!this.value) { fieldReset(this); return; }
-  val >= 100 ? fieldOk(this) : fieldErr(this);
-  const hint = document.getElementById('price-suggestion');
-  if (val >= 100) {
-    const low = val < 1000, high = val > 100000;
-    if (low) { hint.innerHTML = '⚡ Tip: Services under Rs.1,000 often undersell your skills. Consider pricing higher.'; hint.style.display='flex'; }
-    else if (high) { hint.innerHTML = '💡 Premium pricing — make sure your description justifies this rate.'; hint.style.display='flex'; }
-    else { hint.style.display='none'; }
-  } else { hint.style.display='none'; }
-});
-
-// Tag preview
-document.getElementById('tags').addEventListener('input', function() {
-  const tags = this.value.split(',').map(t=>t.trim()).filter(Boolean).slice(0,5);
-  document.getElementById('tag-preview').innerHTML = tags.map(t=>`<span style="font-size:12px;padding:3px 10px;border-radius:99px;background:rgba(108,99,255,.1);color:var(--accent);border:1px solid rgba(108,99,255,.25);">${t}</span>`).join('');
+  val >= 1 ? fieldOk(this) : fieldErr(this);
 });
 
 // Image URL preview
@@ -157,21 +145,34 @@ document.getElementById('image_file').addEventListener('change', function() {
   }
 });
 
-// Submit guard
+// Submit guard (matches server-side validation rules)
 document.querySelector('form').addEventListener('submit', function(e) {
   const title = titleEl.value.trim();
   const desc = descEl.value.trim();
-  const price = parseInt(priceEl.value);
+  const price = parseInt(priceEl.value, 10);
   const cat = document.getElementById('category_id').value;
   let err = '';
-  if (title.length < 10) err = 'Title must be at least 10 characters.';
-  else if (desc.length < 50) err = 'Description must be at least 50 characters.';
+  if (title.length < 5) err = 'Title must be at least 5 characters.';
+  else if (desc.length < 20) err = 'Description must be at least 20 characters.';
   else if (!price || price < 1) err = 'Enter a valid price.';
   else if (!cat) err = 'Please select a category.';
   if (err) {
     e.preventDefault();
     const flash = document.querySelector('.fh-flash-container') || (() => { const d=document.createElement('div'); d.className='fh-flash-container'; document.body.prepend(d); return d; })();
-    flash.innerHTML = `<div class="fh-alert fh-alert-danger"><i class="bi bi-exclamation-circle"></i><span>${err}</span><button class="fh-alert-close" onclick="this.parentElement.remove()">&times;</button></div>`;
+    flash.textContent = '';
+    const alertBox = document.createElement('div');
+    alertBox.className = 'fh-alert fh-alert-danger';
+    const icon = document.createElement('i');
+    icon.className = 'bi bi-exclamation-circle';
+    const span = document.createElement('span');
+    span.textContent = err;
+    const closeBtn = document.createElement('button');
+    closeBtn.className = 'fh-alert-close';
+    closeBtn.type = 'button';
+    closeBtn.textContent = '×';
+    closeBtn.addEventListener('click', () => alertBox.remove());
+    alertBox.append(icon, span, closeBtn);
+    flash.appendChild(alertBox);
   }
 });
 </script>
